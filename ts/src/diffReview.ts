@@ -46,8 +46,10 @@ export interface FileDiffItem {
 
 export type FileStatus = "added" | "modified" | "deleted" | "renamed";
 
+export type ReviewSeverity = "info" | "warn";
+
 export const LARGE_PATCH_THRESHOLD = 200;
-const HIGH_DELETION_THRESHOLD = 30;
+export const HIGH_DELETION_THRESHOLD = 30;
 
 const TIER_RANK: Readonly<Record<DiffSemanticTier, number>> = {
   contracts: 0,
@@ -94,7 +96,164 @@ function splitPatchLines(text: string): readonly string[] {
 }
 
 function headerRaw(line: string): string {
-  return line.slice(4).replace(/\t.*$/, "").trim();
+  let raw = line.slice(4);
+  raw = raw.replace(/\r+$/, "");
+  const tab = raw.indexOf("\t");
+  if (tab >= 0) raw = raw.slice(0, tab);
+  return raw.trim();
+}
+
+const GIT_PATH_ENCODER = new TextEncoder();
+const GIT_PATH_DECODER = new TextDecoder();
+
+function unquoteGitPath(raw: string): string {
+  if (raw.length < 2 || !raw.startsWith('"') || !raw.endsWith('"')) return raw;
+  const inner = raw.slice(1, -1);
+  const out: number[] = [];
+  let i = 0;
+  while (i < inner.length) {
+    const ch = inner[i] ?? "";
+    if (ch !== "\\" || i + 1 >= inner.length) {
+      const codePoint = inner.codePointAt(i) ?? 0;
+      const char = String.fromCodePoint(codePoint);
+      for (const byte of GIT_PATH_ENCODER.encode(char)) out.push(byte);
+      i += char.length;
+      continue;
+    }
+    const escape = inner[i + 1] ?? "";
+    switch (escape) {
+      case "\\":
+        out.push(0x5c);
+        i += 2;
+        break;
+      case '"':
+        out.push(0x22);
+        i += 2;
+        break;
+      case "t":
+        out.push(0x09);
+        i += 2;
+        break;
+      case "n":
+        out.push(0x0a);
+        i += 2;
+        break;
+      case "r":
+        out.push(0x0d);
+        i += 2;
+        break;
+      case "b":
+        out.push(0x08);
+        i += 2;
+        break;
+      case "f":
+        out.push(0x0c);
+        i += 2;
+        break;
+      case "v":
+        out.push(0x0b);
+        i += 2;
+        break;
+      case "a":
+        out.push(0x07);
+        i += 2;
+        break;
+      case "0":
+      case "1":
+      case "2":
+      case "3":
+      case "4":
+      case "5":
+      case "6":
+      case "7": {
+        let value = escape.charCodeAt(0) - 48;
+        let used = 1;
+        while (used < 3 && i + 1 + used < inner.length) {
+          const next = inner[i + 1 + used] ?? "";
+          if (next < "0" || next > "7") break;
+          value = value * 8 + (next.charCodeAt(0) - 48);
+          used += 1;
+        }
+        out.push(value & 0xff);
+        i += 1 + used;
+        break;
+      }
+      default:
+        for (const byte of GIT_PATH_ENCODER.encode(escape)) out.push(byte);
+        i += 2;
+    }
+  }
+  return GIT_PATH_DECODER.decode(Uint8Array.from(out));
+}
+
+function parseQuotedToken(text: string): { readonly value: string; readonly end: number } | undefined {
+  if (!text.startsWith('"')) return undefined;
+  let i = 1;
+  while (i < text.length) {
+    const ch = text[i];
+    if (ch === "\\") {
+      i += 2;
+      continue;
+    }
+    if (ch === '"') {
+      const end = i + 1;
+      return { value: unquoteGitPath(text.slice(0, end)), end };
+    }
+    i += 1;
+  }
+  return undefined;
+}
+
+function splitGitDiffTokens(rest: string): readonly [string, string] | undefined {
+  if (rest.startsWith('"')) {
+    const first = parseQuotedToken(rest);
+    if (first === undefined) return undefined;
+    const after = rest.slice(first.end);
+    if (!after.startsWith(" ")) return undefined;
+    const secondRaw = after.slice(1);
+    if (secondRaw.length === 0) return undefined;
+    if (secondRaw.startsWith('"')) {
+      const second = parseQuotedToken(secondRaw);
+      if (second === undefined || second.end !== secondRaw.length) return undefined;
+      return [first.value, second.value];
+    }
+    return [first.value, unquoteGitPath(secondRaw)];
+  }
+  if (rest.endsWith('"')) {
+    for (let i = 0; i + 1 < rest.length; i += 1) {
+      if (rest[i] === " " && rest[i + 1] === '"') {
+        const second = parseQuotedToken(rest.slice(i + 1));
+        if (second !== undefined && i + 1 + second.end === rest.length) {
+          const firstRaw = rest.slice(0, i).trim();
+          if (firstRaw.length > 0) {
+            return [unquoteGitPath(firstRaw), second.value];
+          }
+        }
+      }
+    }
+  }
+  const idx = rest.lastIndexOf(" b/");
+  if (idx >= 0) {
+    const secondRaw = rest.slice(idx + 1).trim();
+    if (secondRaw.length > 0) {
+      const firstRaw = rest.slice(0, idx).trim();
+      return [unquoteGitPath(firstRaw), unquoteGitPath(secondRaw)];
+    }
+  }
+  if (rest.startsWith("a/")) {
+    const afterA = rest.slice(2);
+    for (let searchFrom = 1; searchFrom + 3 <= afterA.length; searchFrom += 1) {
+      if (afterA.startsWith(" b/", searchFrom)) {
+        if (searchFrom + 3 < afterA.length) {
+          const first = `a/${afterA.slice(0, searchFrom)}`;
+          const second = `b/${afterA.slice(searchFrom + 3)}`;
+          return [first, second];
+        }
+        break;
+      }
+    }
+  }
+  return undefined;
 }
 
 function isContractBasename(lower: string): boolean {
@@ -209,8 +368,8 @@ export function detectFileStatus(diff: string): FileStatus {
     if (line.startsWith("new file mode") || trimmed === "--- /dev/null") return "added";
     if (line.startsWith("deleted file mode") || trimmed === "+++ /dev/null") return "deleted";
     if (line.startsWith("rename from ") || line.startsWith("rename to ")) return "renamed";
-    if (line.startsWith("--- ")) minusRaw = headerRaw(line);
-    else if (line.startsWith("+++ ")) plusRaw = headerRaw(line);
+    if (line.startsWith("--- ")) minusRaw = unquoteGitPath(headerRaw(line));
+    else if (line.startsWith("+++ ")) plusRaw = unquoteGitPath(headerRaw(line));
   }
   if (minusRaw !== undefined && plusRaw !== undefined) {
     const same =
@@ -322,6 +481,29 @@ function isTestOrAssertionLine(body: string): boolean {
 }
 
 export function detectReviewBadges(path: string, patch: string): readonly ReviewBadge[] {
+  const { added, removed } = countPatchLines(patch);
+  return detectBadgesWithCounts(path, patch, added, removed);
+}
+
+/**
+ * Risk badges using explicit added and removed line counts, matching the Rust
+ * `detect_risk_badges` helper. The optional path defaults to `"patch"`.
+ */
+export function detectRiskBadges(
+  patch: string,
+  addedLines: number,
+  removedLines: number,
+  path = "patch",
+): ReviewBadge[] {
+  return [...detectBadgesWithCounts(path, patch, addedLines, removedLines)];
+}
+
+function detectBadgesWithCounts(
+  path: string,
+  patch: string,
+  added: number,
+  removed: number,
+): ReviewBadge[] {
   const badges: ReviewBadge[] = [];
   let conditionalChanges = 0;
   let deletedAssertions = 0;
@@ -336,8 +518,6 @@ export function detectReviewBadges(path: string, patch: string): readonly Review
       if (isTestOrAssertionLine(body)) deletedAssertions += 1;
     }
   }
-
-  const { added, removed } = countPatchLines(patch);
 
   if (conditionalChanges > 0) {
     badges.push({
@@ -418,7 +598,7 @@ interface DiffChunk {
 }
 
 function parseHeaderPath(line: string, kind: "minus" | "plus"): string | undefined {
-  const raw = headerRaw(line);
+  const raw = unquoteGitPath(headerRaw(line));
   if (raw.length === 0 || raw === "/dev/null") return undefined;
   const prefix = kind === "minus" ? "a/" : "b/";
   const path = raw.startsWith(prefix) ? raw.slice(prefix.length) : raw;
@@ -426,8 +606,8 @@ function parseHeaderPath(line: string, kind: "minus" | "plus"): string | undefin
 }
 
 function parseHeaderPair(minusLine: string, plusLine: string): string | undefined {
-  const minusRaw = headerRaw(minusLine);
-  const plusRaw = headerRaw(plusLine);
+  const minusRaw = unquoteGitPath(headerRaw(minusLine));
+  const plusRaw = unquoteGitPath(headerRaw(plusLine));
   let path: string;
   if (minusRaw === "/dev/null") {
     path = plusRaw.startsWith("b/") ? plusRaw.slice(2) : plusRaw;
@@ -442,14 +622,17 @@ function parseHeaderPair(minusLine: string, plusLine: string): string | undefine
 }
 
 function parseGitDiffPath(line: string): string {
-  const rest = line.slice("diff --git ".length).replace(/\t.*$/, "");
-  const idx = rest.lastIndexOf(" b/");
-  if (idx >= 0) {
-    const path = rest.slice(idx + 3).trim();
+  let rest = line.slice("diff --git ".length);
+  rest = rest.replace(/\r+$/, "");
+  const tab = rest.indexOf("\t");
+  if (tab >= 0) rest = rest.slice(0, tab);
+  const tokens = splitGitDiffTokens(rest);
+  if (tokens !== undefined) {
+    const [, second] = tokens;
+    const path = second.startsWith("b/") ? second.slice(2) : second;
     if (path.length > 0) return path;
   }
-  const match = /^a\/(.+?) b\/(.+)$/.exec(rest);
-  return match?.[2] ?? match?.[1] ?? "patch";
+  return "patch";
 }
 
 /**

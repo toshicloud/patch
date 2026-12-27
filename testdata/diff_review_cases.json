@@ -203,6 +203,30 @@
     {
       "diff": "--- a/x\r\n+++ b/x\r\n@@ -1 +1 @@\r\n-a\r\n+b\r\n",
       "expected": "modified"
+    },
+    {
+      "diff": "diff --git \"a/tests/a file.ts\" \"b/tests/a file.ts\"\n--- \"a/tests/a file.ts\"\n+++ \"b/tests/a file.ts\"\n@@ -1 +1 @@\n-a\n+b",
+      "expected": "modified"
+    },
+    {
+      "diff": "diff --git \"a/tests/old file.ts\" \"b/tests/new file.ts\"\n--- \"a/tests/old file.ts\"\n+++ \"b/tests/new file.ts\"\n@@ -1 +1 @@\n-a\n+b",
+      "expected": "renamed"
+    },
+    {
+      "diff": "diff --git \"a/tests/a\\\"b\\\\c.ts\" \"b/tests/a\\\"b\\\\c.ts\"\n--- \"a/tests/a\\\"b\\\\c.ts\"\n+++ \"b/tests/a\\\"b\\\\c.ts\"\n@@ -1 +1 @@\n-a\n+b",
+      "expected": "modified"
+    },
+    {
+      "diff": "diff --git \"a/tests/a\\tb.ts\" \"b/tests/a\\tb.ts\"\n--- \"a/tests/a\\tb.ts\"\n+++ \"b/tests/a\\tb.ts\"\n@@ -1 +1 @@\n-a\n+b",
+      "expected": "modified"
+    },
+    {
+      "diff": "--- a/src/a.ts\t2026-01-01\r\n+++ b/src/a.ts\t2026-01-01\r\n@@ -1 +1 @@\r\n-a\r\n+b",
+      "expected": "modified"
+    },
+    {
+      "diff": "diff --git \"a/tests/caf\\303\\251.ts\" \"b/tests/caf\\303\\251.ts\"\n--- \"a/tests/caf\\303\\251.ts\"\n+++ \"b/tests/caf\\303\\251.ts\"\n@@ -1 +1 @@\n-a\n+b",
+      "expected": "modified"
     }
   ],
   "badges": [
@@ -651,6 +675,96 @@
           "addedLines": 0,
           "removedLines": 0,
           "tier": "core",
+          "badges": []
+        }
+      ]
+    },
+    {
+      "idPrefix": "diff",
+      "patch": "diff --git \"a/tests/a file.ts\" \"b/tests/a file.ts\"\n--- \"a/tests/a file.ts\"\n+++ \"b/tests/a file.ts\"\n@@ -1 +1 @@\n-a\n+b",
+      "expected": [
+        {
+          "id": "diff:tests/a file.ts:0",
+          "path": "tests/a file.ts",
+          "patch": "diff --git \"a/tests/a file.ts\" \"b/tests/a file.ts\"\n--- \"a/tests/a file.ts\"\n+++ \"b/tests/a file.ts\"\n@@ -1 +1 @@\n-a\n+b",
+          "addedLines": 1,
+          "removedLines": 1,
+          "tier": "tests",
+          "badges": []
+        }
+      ]
+    },
+    {
+      "idPrefix": "diff",
+      "patch": "diff --git \"a/tests/old file.ts\" \"b/tests/new file.ts\"\n--- \"a/tests/old file.ts\"\n+++ \"b/tests/new file.ts\"\n@@ -1 +1 @@\n-a\n+b",
+      "expected": [
+        {
+          "id": "diff:tests/new file.ts:0",
+          "path": "tests/new file.ts",
+          "patch": "diff --git \"a/tests/old file.ts\" \"b/tests/new file.ts\"\n--- \"a/tests/old file.ts\"\n+++ \"b/tests/new file.ts\"\n@@ -1 +1 @@\n-a\n+b",
+          "addedLines": 1,
+          "removedLines": 1,
+          "tier": "tests",
+          "badges": []
+        }
+      ]
+    },
+    {
+      "idPrefix": "diff",
+      "patch": "diff --git \"a/tests/a\\\"b\\\\c.ts\" \"b/tests/a\\\"b\\\\c.ts\"\n--- \"a/tests/a\\\"b\\\\c.ts\"\n+++ \"b/tests/a\\\"b\\\\c.ts\"\n@@ -1 +1 @@\n-a\n+b",
+      "expected": [
+        {
+          "id": "diff:tests/a\"b\\c.ts:0",
+          "path": "tests/a\"b\\c.ts",
+          "patch": "diff --git \"a/tests/a\\\"b\\\\c.ts\" \"b/tests/a\\\"b\\\\c.ts\"\n--- \"a/tests/a\\\"b\\\\c.ts\"\n+++ \"b/tests/a\\\"b\\\\c.ts\"\n@@ -1 +1 @@\n-a\n+b",
+          "addedLines": 1,
+          "removedLines": 1,
+          "tier": "tests",
+          "badges": []
+        }
+      ]
+    },
+    {
+      "idPrefix": "diff",
+      "patch": "diff --git \"a/tests/a\\tb.ts\" \"b/tests/a\\tb.ts\"\n--- \"a/tests/a\\tb.ts\"\n+++ \"b/tests/a\\tb.ts\"\n@@ -1 +1 @@\n-a\n+b",
+      "expected": [
+        {
+          "id": "diff:tests/a\tb.ts:0",
+          "path": "tests/a\tb.ts",
+          "patch": "diff --git \"a/tests/a\\tb.ts\" \"b/tests/a\\tb.ts\"\n--- \"a/tests/a\\tb.ts\"\n+++ \"b/tests/a\\tb.ts\"\n@@ -1 +1 @@\n-a\n+b",
+          "addedLines": 1,
+          "removedLines": 1,
+          "tier": "tests",
+          "badges": []
+        }
+      ]
+    },
+    {
+      "idPrefix": "diff",
+      "patch": "--- a/src/a.ts\t2026-01-01\r\n+++ b/src/a.ts\t2026-01-01\r\n@@ -1 +1 @@\r\n-a\r\n+b",
+      "expected": [
+        {
+          "id": "diff:src/a.ts:0",
+          "path": "src/a.ts",
+          "patch": "--- a/src/a.ts\t2026-01-01\r\n+++ b/src/a.ts\t2026-01-01\r\n@@ -1 +1 @@\r\n-a\r\n+b",
+          "addedLines": 1,
+          "removedLines": 1,
+          "tier": "core",
+          "badges": []
+        }
+      ]
+    },
+    {
+      "idPrefix": "diff",
+      "patch": "diff --git \"a/tests/caf\\303\\251.ts\" \"b/tests/caf\\303\\251.ts\"\n--- \"a/tests/caf\\303\\251.ts\"\n+++ \"b/tests/caf\\303\\251.ts\"\n@@ -1 +1 @@\n-a\n+b",
+      "expected": [
+        {
+          "id": "diff:tests/café.ts:0",
+          "path": "tests/café.ts",
+          "patch": "diff --git \"a/tests/caf\\303\\251.ts\" \"b/tests/caf\\303\\251.ts\"\n--- \"a/tests/caf\\303\\251.ts\"\n+++ \"b/tests/caf\\303\\251.ts\"\n@@ -1 +1 @@\n-a\n+b",
+          "addedLines": 1,
+          "removedLines": 1,
+          "tier": "tests",
           "badges": []
         }
       ]

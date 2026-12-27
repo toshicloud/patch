@@ -215,9 +215,9 @@ pub fn detect_file_status(diff: &str) -> FileStatus {
             return FileStatus::Renamed;
         }
         if line.starts_with("--- ") {
-            minus_raw = Some(header_raw(line).to_owned());
+            minus_raw = Some(unquote_git_path(header_raw(line)));
         } else if line.starts_with("+++ ") {
-            plus_raw = Some(header_raw(line).to_owned());
+            plus_raw = Some(unquote_git_path(header_raw(line)));
         }
     }
     if let (Some(before), Some(after)) = (&minus_raw, &plus_raw) {
@@ -389,34 +389,191 @@ struct DiffChunk<'a> {
 }
 
 fn parse_header_path(line: &str, minus: bool) -> Option<String> {
-    let rest = header_raw(line);
-    if rest.is_empty() || rest == "/dev/null" {
+    let decoded = unquote_git_path(header_raw(line));
+    if decoded.is_empty() || decoded == "/dev/null" {
         return None;
     }
     let prefix = if minus { "a/" } else { "b/" };
-    let path = rest.strip_prefix(prefix).unwrap_or(rest);
+    let path = decoded.strip_prefix(prefix).unwrap_or(&decoded);
     (!path.is_empty()).then(|| path.to_owned())
 }
 
 fn header_raw(line: &str) -> &str {
     let rest = line.get(4..).unwrap_or("");
+    let rest = rest.trim_end_matches('\r');
     let rest = rest.split_once('\t').map_or(rest, |(before, _)| before);
     rest.trim()
 }
 
+/// Decode a C-quoted Git path: surrounding quotes, backslash escapes and octal bytes.
+fn unquote_git_path(raw: &str) -> String {
+    if raw.len() < 2 || !raw.starts_with('"') || !raw.ends_with('"') {
+        return raw.to_owned();
+    }
+    let inner = &raw[1..raw.len() - 1];
+    let bytes = inner.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0usize;
+    while i < bytes.len() {
+        let byte = bytes[i];
+        if byte != b'\\' || i + 1 >= bytes.len() {
+            out.push(byte);
+            i += 1;
+            continue;
+        }
+        let escape = bytes[i + 1];
+        match escape {
+            b'\\' => {
+                out.push(b'\\');
+                i += 2;
+            }
+            b'"' => {
+                out.push(b'"');
+                i += 2;
+            }
+            b't' => {
+                out.push(b'\t');
+                i += 2;
+            }
+            b'n' => {
+                out.push(b'\n');
+                i += 2;
+            }
+            b'r' => {
+                out.push(b'\r');
+                i += 2;
+            }
+            b'b' => {
+                out.push(0x08);
+                i += 2;
+            }
+            b'f' => {
+                out.push(0x0c);
+                i += 2;
+            }
+            b'v' => {
+                out.push(0x0b);
+                i += 2;
+            }
+            b'a' => {
+                out.push(0x07);
+                i += 2;
+            }
+            b'0'..=b'7' => {
+                let mut value = u32::from(escape - b'0');
+                let mut used = 1usize;
+                while used < 3 && i + 1 + used < bytes.len() {
+                    let next = bytes[i + 1 + used];
+                    if !(b'0'..=b'7').contains(&next) {
+                        break;
+                    }
+                    value = value * 8 + u32::from(next - b'0');
+                    used += 1;
+                }
+                out.push((value & 0xff) as u8);
+                i += 1 + used;
+            }
+            other => {
+                out.push(other);
+                i += 2;
+            }
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+fn parse_quoted_token(text: &str) -> Option<(String, usize)> {
+    if !text.starts_with('"') {
+        return None;
+    }
+    let bytes = text.as_bytes();
+    let mut i = 1usize;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'\\' => i += 2,
+            b'"' => {
+                let end = i + 1;
+                return Some((unquote_git_path(&text[..end]), end));
+            }
+            _ => i += 1,
+        }
+    }
+    None
+}
+
+fn split_git_diff_tokens(rest: &str) -> Option<(String, String)> {
+    if rest.starts_with('"') {
+        let (first, end) = parse_quoted_token(rest)?;
+        let after = rest.get(end..)?.strip_prefix(' ')?;
+        if after.is_empty() {
+            return None;
+        }
+        let second = if after.starts_with('"') {
+            let (second, end_second) = parse_quoted_token(after)?;
+            if end_second != after.len() {
+                return None;
+            }
+            second
+        } else {
+            unquote_git_path(after)
+        };
+        return Some((first, second));
+    }
+    if rest.ends_with('"') {
+        let bytes = rest.as_bytes();
+        let mut i = 0usize;
+        while i + 1 < bytes.len() {
+            if bytes[i] == b' '
+                && bytes[i + 1] == b'"'
+                && let Some((second, end_second)) = parse_quoted_token(&rest[i + 1..])
+                && i + 1 + end_second == rest.len()
+            {
+                let first_raw = rest[..i].trim();
+                if !first_raw.is_empty() {
+                    return Some((unquote_git_path(first_raw), second));
+                }
+            }
+            i += 1;
+        }
+    }
+    if let Some(idx) = rest.rfind(" b/") {
+        let second_raw = rest[idx + 1..].trim();
+        if !second_raw.is_empty() {
+            let first_raw = rest[..idx].trim();
+            return Some((unquote_git_path(first_raw), unquote_git_path(second_raw)));
+        }
+    }
+    if let Some(after_a) = rest.strip_prefix("a/") {
+        let bytes = after_a.as_bytes();
+        let mut search_from = 1usize;
+        while search_from + 3 <= bytes.len() {
+            if &bytes[search_from..search_from + 3] == b" b/" {
+                if search_from + 3 < bytes.len() {
+                    let first = format!("a/{}", &after_a[..search_from]);
+                    let second = format!("b/{}", &after_a[search_from + 3..]);
+                    return Some((first, second));
+                }
+                break;
+            }
+            search_from += 1;
+        }
+    }
+    None
+}
+
 fn parse_header_pair(minus_line: &str, plus_line: &str) -> Option<String> {
-    let minus_raw = header_raw(minus_line);
-    let plus_raw = header_raw(plus_line);
+    let minus_raw = unquote_git_path(header_raw(minus_line));
+    let plus_raw = unquote_git_path(header_raw(plus_line));
     let path = if minus_raw == "/dev/null" {
-        plus_raw.strip_prefix("b/").unwrap_or(plus_raw)
+        plus_raw.strip_prefix("b/").unwrap_or(&plus_raw)
     } else if plus_raw == "/dev/null" {
-        minus_raw.strip_prefix("a/").unwrap_or(minus_raw)
+        minus_raw.strip_prefix("a/").unwrap_or(&minus_raw)
     } else if minus_raw.starts_with("a/") && plus_raw.starts_with("b/") {
         &plus_raw[2..]
     } else if !plus_raw.is_empty() {
-        plus_raw
+        &plus_raw
     } else {
-        minus_raw
+        &minus_raw
     };
     if !path.is_empty() && path != "/dev/null" {
         Some(path.to_owned())
@@ -427,26 +584,14 @@ fn parse_header_pair(minus_line: &str, plus_line: &str) -> Option<String> {
 
 fn parse_git_diff_path(line: &str) -> String {
     let rest_raw = line.strip_prefix("diff --git ").unwrap_or("");
+    let rest_raw = rest_raw.trim_end_matches('\r');
     let rest = rest_raw
         .split_once('\t')
         .map_or(rest_raw, |(before, _)| before);
-    if let Some(idx) = rest.rfind(" b/") {
-        let path = rest[idx + 3..].trim();
+    if let Some((_, second)) = split_git_diff_tokens(rest) {
+        let path = second.strip_prefix("b/").unwrap_or(&second);
         if !path.is_empty() {
             return path.to_owned();
-        }
-    }
-    if let Some(after_a) = rest.strip_prefix("a/") {
-        let bytes = after_a.as_bytes();
-        let mut search_from = 1usize;
-        while search_from + 3 <= bytes.len() {
-            if &bytes[search_from..search_from + 3] == b" b/" {
-                if search_from + 3 < bytes.len() {
-                    return after_a[search_from + 3..].to_owned();
-                }
-                break;
-            }
-            search_from += 1;
         }
     }
     "patch".to_owned()

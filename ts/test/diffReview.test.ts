@@ -3,14 +3,17 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
+  HIGH_DELETION_THRESHOLD,
   analyzeFileDiff,
   classifyFileTier,
   detectFileStatus,
   detectReviewBadges,
+  detectRiskBadges,
   isAutoFoldedPath,
   parseAndOrderUnifiedDiff,
   type FileDiffItem,
   type ReviewBadge,
+  type ReviewSeverity,
 } from "../src/index.js";
 
 interface ClassifyCase {
@@ -99,5 +102,25 @@ describe("shared golden parity fixtures", () => {
         testCase.expected,
       );
     }
+  });
+
+  it("exports threshold, severity type, and count-based risk badges", () => {
+    expect(HIGH_DELETION_THRESHOLD).toBe(30);
+    const severity: ReviewSeverity = "warn";
+    expect(severity).toBe("warn");
+
+    const removedLines = [
+      "@@ -1,30 +0,0 @@",
+      ...Array.from({ length: 30 }, (_, index) => `-const old${index} = ${index};`),
+    ].join("\n");
+    const defaultPathBadges = detectRiskBadges(removedLines, 0, 30);
+    expect(defaultPathBadges.map((badge) => badge.kind)).toEqual(["high-deletion"]);
+    expect(defaultPathBadges[0]?.detail).toBe("Removed 30 lines vs 0 added in patch");
+
+    const namedBadges = detectRiskBadges(removedLines, 0, 30, "src/cleanup.ts");
+    expect(namedBadges.map((badge) => badge.kind)).toEqual(["high-deletion"]);
+    expect(detectRiskBadges("+if (ready) {", 1, 0).map((badge) => badge.kind)).toEqual([
+      "modified-conditionals",
+    ]);
   });
 });

@@ -8,6 +8,8 @@ export {
   countPatchLines,
   detectFileStatus,
   detectReviewBadges,
+  detectRiskBadges,
+  HIGH_DELETION_THRESHOLD,
   isAutoFoldedPath,
   LARGE_PATCH_THRESHOLD,
   orderFileDiffsSemantically,
@@ -19,4 +21,5 @@ export type {
   FileStatus,
   ReviewBadge,
   ReviewBadgeKind,
+  ReviewSeverity,
 } from "./diffReview.js";

@@ -28,7 +28,7 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check:dist": "npm run build && git diff --exit-code dist/"
+    "check:dist": "rm -rf dist && npm run build && test -z \"$(git status --porcelain -- dist)\""
   },
   "devDependencies": {
     "@types/node": "24.19.2",

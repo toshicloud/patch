@@ -36,7 +36,9 @@ export interface FileDiffItem {
     readonly badges: readonly ReviewBadge[];
 }
 export type FileStatus = "added" | "modified" | "deleted" | "renamed";
+export type ReviewSeverity = "info" | "warn";
 export declare const LARGE_PATCH_THRESHOLD = 200;
+export declare const HIGH_DELETION_THRESHOLD = 30;
 export declare function classifyFileTier(filePath: string): DiffSemanticTier;
 export declare function isAutoFoldedPath(filePath: string): boolean;
 export declare function countPatchLines(patch: string): {
@@ -45,6 +47,11 @@ export declare function countPatchLines(patch: string): {
 };
 export declare function detectFileStatus(diff: string): FileStatus;
 export declare function detectReviewBadges(path: string, patch: string): readonly ReviewBadge[];
+/**
+ * Risk badges using explicit added and removed line counts, matching the Rust
+ * `detect_risk_badges` helper. The optional path defaults to `"patch"`.
+ */
+export declare function detectRiskBadges(patch: string, addedLines: number, removedLines: number, path?: string): ReviewBadge[];
 export declare function analyzeFileDiff(id: string, path: string, patch: string): FileDiffItem;
 /**
  * Sort multi-file diffs semantically: contracts/types -> core -> ui -> tests -> docs,
