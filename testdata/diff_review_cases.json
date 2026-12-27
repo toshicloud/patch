@@ -1,0 +1,659 @@
+{
+  "classify": [
+    {
+      "path": "proto/ui.proto",
+      "expected": "contracts"
+    },
+    {
+      "path": "src/types.ts",
+      "expected": "contracts"
+    },
+    {
+      "path": "src/types.d.ts",
+      "expected": "contracts"
+    },
+    {
+      "path": "src/api.ts",
+      "expected": "contracts"
+    },
+    {
+      "path": "contracts/messages.rs",
+      "expected": "contracts"
+    },
+    {
+      "path": "src/schema.json",
+      "expected": "contracts"
+    },
+    {
+      "path": "src/state/store.ts",
+      "expected": "core"
+    },
+    {
+      "path": "src/lib.rs",
+      "expected": "core"
+    },
+    {
+      "path": "src/foo.test.tar.gz",
+      "expected": "core"
+    },
+    {
+      "path": "src/foo.test.",
+      "expected": "core"
+    },
+    {
+      "path": "src/types",
+      "expected": "core"
+    },
+    {
+      "path": "src/components/Panel.tsx",
+      "expected": "ui"
+    },
+    {
+      "path": "web/src/App.tsx",
+      "expected": "ui"
+    },
+    {
+      "path": "web/src/styles.css",
+      "expected": "ui"
+    },
+    {
+      "path": "test/store.test.ts",
+      "expected": "tests"
+    },
+    {
+      "path": "tests/integration.rs",
+      "expected": "tests"
+    },
+    {
+      "path": "src/foo.test.ts",
+      "expected": "tests"
+    },
+    {
+      "path": "src/foo.spec.tsx",
+      "expected": "tests"
+    },
+    {
+      "path": "src/foo_test.rs",
+      "expected": "tests"
+    },
+    {
+      "path": "src/foo_test.go",
+      "expected": "tests"
+    },
+    {
+      "path": "src/fixtures/sample.json",
+      "expected": "tests"
+    },
+    {
+      "path": "fixtures/sample.json",
+      "expected": "docs"
+    },
+    {
+      "path": "README.md",
+      "expected": "docs"
+    },
+    {
+      "path": "Cargo.toml",
+      "expected": "docs"
+    },
+    {
+      "path": "config.yaml",
+      "expected": "docs"
+    },
+    {
+      "path": "notes.txt",
+      "expected": "docs"
+    }
+  ],
+  "autoFolded": [
+    {
+      "path": "Cargo.lock",
+      "expected": true
+    },
+    {
+      "path": "crates/a/Cargo.lock",
+      "expected": true
+    },
+    {
+      "path": "web/package-lock.json",
+      "expected": true
+    },
+    {
+      "path": "package-lock.json",
+      "expected": true
+    },
+    {
+      "path": "a/pnpm-lock.yaml",
+      "expected": true
+    },
+    {
+      "path": "yarn.lock",
+      "expected": true
+    },
+    {
+      "path": "bun.lock",
+      "expected": true
+    },
+    {
+      "path": "dist/app.min.js",
+      "expected": true
+    },
+    {
+      "path": "gen/b.rs",
+      "expected": true
+    },
+    {
+      "path": "src/gen/b.rs",
+      "expected": true
+    },
+    {
+      "path": "src/lib.rs",
+      "expected": false
+    },
+    {
+      "path": "src/generator.rs",
+      "expected": false
+    },
+    {
+      "path": "gen.rs",
+      "expected": false
+    },
+    {
+      "path": "src/Cargo.lock.bak",
+      "expected": false
+    }
+  ],
+  "fileStatus": [
+    {
+      "diff": "diff --git a/x b/x\nnew file mode 100644\n--- /dev/null\n+++ b/x\n@@ -0,0 +1 @@\n+x",
+      "expected": "added"
+    },
+    {
+      "diff": "--- /dev/null\n+++ b/src/new.ts\n@@ -0,0 +1 @@\n+x",
+      "expected": "added"
+    },
+    {
+      "diff": "diff --git a/tests/auth.test.ts b/tests/auth.test.ts\ndeleted file mode 100644\n--- a/tests/auth.test.ts\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-x",
+      "expected": "deleted"
+    },
+    {
+      "diff": "--- a/src/old.ts\n+++ /dev/null\n@@ -1 +0,0 @@\n-y",
+      "expected": "deleted"
+    },
+    {
+      "diff": "diff --git a/src/old.ts b/src/new.ts\nsimilarity index 95%\nrename from src/old.ts\nrename to src/new.ts\n--- a/src/old.ts\n+++ b/src/new.ts\n@@ -1 +1 @@\n-a\n+b",
+      "expected": "renamed"
+    },
+    {
+      "diff": "--- a/src/old.ts\n+++ b/src/new.ts\n@@ -1 +1 @@\n-a\n+b",
+      "expected": "renamed"
+    },
+    {
+      "diff": "--- a/x\n+++ b/x\n@@ -1 +1 @@\n-a\n+b",
+      "expected": "modified"
+    },
+    {
+      "diff": "--- b/config.ts\n+++ b/config.ts\n@@ -1,1 +1,1 @@\n-a\n+b",
+      "expected": "modified"
+    },
+    {
+      "diff": "--- a/x\n+++ b/x\n@@ -1 +1 @@\n+new file mode 100644",
+      "expected": "modified"
+    },
+    {
+      "diff": "--- a/x\r\n+++ b/x\r\n@@ -1 +1 @@\r\n-a\r\n+b\r\n",
+      "expected": "modified"
+    }
+  ],
+  "badges": [
+    {
+      "path": "src/gate.ts",
+      "patch": "@@ -1,3 +1,3 @@\n-if (isAllowed && hasScope) {\n+if (isAllowed || hasScope) {\n   run();",
+      "expected": [
+        {
+          "kind": "modified-conditionals",
+          "label": "Modified conditionals",
+          "detail": "2 branch or guard line(s) changed in src/gate.ts",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "path": "src/cond.rs",
+      "patch": "@@ -1,5 +1,5 @@\n-while running {\n-let x = ok ? 1 : 2;\n-let lowercase = 1;\n-let while_loop = true;\n-let z = a ?: b;\n-let y = try_read()?;\n-if(cond) {}",
+      "expected": [
+        {
+          "kind": "modified-conditionals",
+          "label": "Modified conditionals",
+          "detail": "3 branch or guard line(s) changed in src/cond.rs",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "path": "src/check.rs",
+      "patch": "@@ -1,12 +0,0 @@\n-expect(value).toBe(1);\n-assert!(ready);\n-assert_eq!(a, b);\n-assert_ne!(a, c);\n-assert response.status == 200\n-it('rejects bad token', () => {\n-test('works', () => {});\n-describe('suite', () => {});\n-    #[test]\n-#[tokio::test]\n-fn test_works() {}\n-def test_works():\n-let gift = 1;\n-const assertive = 1;\n-let y = try_read()?;",
+      "expected": [
+        {
+          "kind": "deleted-tests",
+          "label": "Deleted tests/assertions",
+          "detail": "12 removed test or assertion line(s) in src/check.rs",
+          "severity": "danger"
+        }
+      ]
+    },
+    {
+      "path": "tests/auth.test.ts",
+      "patch": "diff --git a/tests/auth.test.ts b/tests/auth.test.ts\ndeleted file mode 100644\n--- a/tests/auth.test.ts\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-export const fixture = 1;\n-export const token = 'abc';",
+      "expected": [
+        {
+          "kind": "deleted-tests",
+          "label": "Deleted test file",
+          "detail": "Deleted test file tests/auth.test.ts; verify coverage is preserved",
+          "severity": "danger"
+        }
+      ]
+    },
+    {
+      "path": "src/auth.ts",
+      "patch": "diff --git a/src/auth.ts b/src/auth.ts\ndeleted file mode 100644\n--- a/src/auth.ts\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-export const a = 1;\n-export const b = 2;",
+      "expected": []
+    },
+    {
+      "path": "src/cleanup.ts",
+      "patch": "@@ -1,30 +0,0 @@\n-const old0 = 0;\n-const old1 = 1;\n-const old2 = 2;\n-const old3 = 3;\n-const old4 = 4;\n-const old5 = 5;\n-const old6 = 6;\n-const old7 = 7;\n-const old8 = 8;\n-const old9 = 9;\n-const old10 = 10;\n-const old11 = 11;\n-const old12 = 12;\n-const old13 = 13;\n-const old14 = 14;\n-const old15 = 15;\n-const old16 = 16;\n-const old17 = 17;\n-const old18 = 18;\n-const old19 = 19;\n-const old20 = 20;\n-const old21 = 21;\n-const old22 = 22;\n-const old23 = 23;\n-const old24 = 24;\n-const old25 = 25;\n-const old26 = 26;\n-const old27 = 27;\n-const old28 = 28;\n-const old29 = 29;",
+      "expected": [
+        {
+          "kind": "high-deletion",
+          "label": "High deletion (-30/+0)",
+          "detail": "Removed 30 lines vs 0 added in src/cleanup.ts",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "path": "src/cleanup.ts",
+      "patch": "@@ -1,30 +1,15 @@\n-const old0 = 0;\n-const old1 = 1;\n-const old2 = 2;\n-const old3 = 3;\n-const old4 = 4;\n-const old5 = 5;\n-const old6 = 6;\n-const old7 = 7;\n-const old8 = 8;\n-const old9 = 9;\n-const old10 = 10;\n-const old11 = 11;\n-const old12 = 12;\n-const old13 = 13;\n-const old14 = 14;\n-const old15 = 15;\n-const old16 = 16;\n-const old17 = 17;\n-const old18 = 18;\n-const old19 = 19;\n-const old20 = 20;\n-const old21 = 21;\n-const old22 = 22;\n-const old23 = 23;\n-const old24 = 24;\n-const old25 = 25;\n-const old26 = 26;\n-const old27 = 27;\n-const old28 = 28;\n-const old29 = 29;\n+const neo0 = 0;\n+const neo1 = 1;\n+const neo2 = 2;\n+const neo3 = 3;\n+const neo4 = 4;\n+const neo5 = 5;\n+const neo6 = 6;\n+const neo7 = 7;\n+const neo8 = 8;\n+const neo9 = 9;\n+const neo10 = 10;\n+const neo11 = 11;\n+const neo12 = 12;\n+const neo13 = 13;\n+const neo14 = 14;",
+      "expected": []
+    },
+    {
+      "path": "src/cleanup.ts",
+      "patch": "@@ -1,40 +1,20 @@\n-const old0 = 0;\n-const old1 = 1;\n-const old2 = 2;\n-const old3 = 3;\n-const old4 = 4;\n-const old5 = 5;\n-const old6 = 6;\n-const old7 = 7;\n-const old8 = 8;\n-const old9 = 9;\n-const old10 = 10;\n-const old11 = 11;\n-const old12 = 12;\n-const old13 = 13;\n-const old14 = 14;\n-const old15 = 15;\n-const old16 = 16;\n-const old17 = 17;\n-const old18 = 18;\n-const old19 = 19;\n-const old20 = 20;\n-const old21 = 21;\n-const old22 = 22;\n-const old23 = 23;\n-const old24 = 24;\n-const old25 = 25;\n-const old26 = 26;\n-const old27 = 27;\n-const old28 = 28;\n-const old29 = 29;\n-const old30 = 30;\n-const old31 = 31;\n-const old32 = 32;\n-const old33 = 33;\n-const old34 = 34;\n-const old35 = 35;\n-const old36 = 36;\n-const old37 = 37;\n-const old38 = 38;\n-const old39 = 39;\n+const neo0 = 0;\n+const neo1 = 1;\n+const neo2 = 2;\n+const neo3 = 3;\n+const neo4 = 4;\n+const neo5 = 5;\n+const neo6 = 6;\n+const neo7 = 7;\n+const neo8 = 8;\n+const neo9 = 9;\n+const neo10 = 10;\n+const neo11 = 11;\n+const neo12 = 12;\n+const neo13 = 13;\n+const neo14 = 14;\n+const neo15 = 15;\n+const neo16 = 16;\n+const neo17 = 17;\n+const neo18 = 18;\n+const neo19 = 19;",
+      "expected": []
+    },
+    {
+      "path": "src/cleanup.ts",
+      "patch": "@@ -1,41 +1,20 @@\n-const old0 = 0;\n-const old1 = 1;\n-const old2 = 2;\n-const old3 = 3;\n-const old4 = 4;\n-const old5 = 5;\n-const old6 = 6;\n-const old7 = 7;\n-const old8 = 8;\n-const old9 = 9;\n-const old10 = 10;\n-const old11 = 11;\n-const old12 = 12;\n-const old13 = 13;\n-const old14 = 14;\n-const old15 = 15;\n-const old16 = 16;\n-const old17 = 17;\n-const old18 = 18;\n-const old19 = 19;\n-const old20 = 20;\n-const old21 = 21;\n-const old22 = 22;\n-const old23 = 23;\n-const old24 = 24;\n-const old25 = 25;\n-const old26 = 26;\n-const old27 = 27;\n-const old28 = 28;\n-const old29 = 29;\n-const old30 = 30;\n-const old31 = 31;\n-const old32 = 32;\n-const old33 = 33;\n-const old34 = 34;\n-const old35 = 35;\n-const old36 = 36;\n-const old37 = 37;\n-const old38 = 38;\n-const old39 = 39;\n-const old40 = 40;\n+const neo0 = 0;\n+const neo1 = 1;\n+const neo2 = 2;\n+const neo3 = 3;\n+const neo4 = 4;\n+const neo5 = 5;\n+const neo6 = 6;\n+const neo7 = 7;\n+const neo8 = 8;\n+const neo9 = 9;\n+const neo10 = 10;\n+const neo11 = 11;\n+const neo12 = 12;\n+const neo13 = 13;\n+const neo14 = 14;\n+const neo15 = 15;\n+const neo16 = 16;\n+const neo17 = 17;\n+const neo18 = 18;\n+const neo19 = 19;",
+      "expected": [
+        {
+          "kind": "high-deletion",
+          "label": "High deletion (-41/+20)",
+          "detail": "Removed 41 lines vs 20 added in src/cleanup.ts",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "path": "src/limit.ts",
+      "patch": "@@ -0,0 +1,199 @@\n+const v0 = 0;\n+const v1 = 1;\n+const v2 = 2;\n+const v3 = 3;\n+const v4 = 4;\n+const v5 = 5;\n+const v6 = 6;\n+const v7 = 7;\n+const v8 = 8;\n+const v9 = 9;\n+const v10 = 10;\n+const v11 = 11;\n+const v12 = 12;\n+const v13 = 13;\n+const v14 = 14;\n+const v15 = 15;\n+const v16 = 16;\n+const v17 = 17;\n+const v18 = 18;\n+const v19 = 19;\n+const v20 = 20;\n+const v21 = 21;\n+const v22 = 22;\n+const v23 = 23;\n+const v24 = 24;\n+const v25 = 25;\n+const v26 = 26;\n+const v27 = 27;\n+const v28 = 28;\n+const v29 = 29;\n+const v30 = 30;\n+const v31 = 31;\n+const v32 = 32;\n+const v33 = 33;\n+const v34 = 34;\n+const v35 = 35;\n+const v36 = 36;\n+const v37 = 37;\n+const v38 = 38;\n+const v39 = 39;\n+const v40 = 40;\n+const v41 = 41;\n+const v42 = 42;\n+const v43 = 43;\n+const v44 = 44;\n+const v45 = 45;\n+const v46 = 46;\n+const v47 = 47;\n+const v48 = 48;\n+const v49 = 49;\n+const v50 = 50;\n+const v51 = 51;\n+const v52 = 52;\n+const v53 = 53;\n+const v54 = 54;\n+const v55 = 55;\n+const v56 = 56;\n+const v57 = 57;\n+const v58 = 58;\n+const v59 = 59;\n+const v60 = 60;\n+const v61 = 61;\n+const v62 = 62;\n+const v63 = 63;\n+const v64 = 64;\n+const v65 = 65;\n+const v66 = 66;\n+const v67 = 67;\n+const v68 = 68;\n+const v69 = 69;\n+const v70 = 70;\n+const v71 = 71;\n+const v72 = 72;\n+const v73 = 73;\n+const v74 = 74;\n+const v75 = 75;\n+const v76 = 76;\n+const v77 = 77;\n+const v78 = 78;\n+const v79 = 79;\n+const v80 = 80;\n+const v81 = 81;\n+const v82 = 82;\n+const v83 = 83;\n+const v84 = 84;\n+const v85 = 85;\n+const v86 = 86;\n+const v87 = 87;\n+const v88 = 88;\n+const v89 = 89;\n+const v90 = 90;\n+const v91 = 91;\n+const v92 = 92;\n+const v93 = 93;\n+const v94 = 94;\n+const v95 = 95;\n+const v96 = 96;\n+const v97 = 97;\n+const v98 = 98;\n+const v99 = 99;\n+const v100 = 100;\n+const v101 = 101;\n+const v102 = 102;\n+const v103 = 103;\n+const v104 = 104;\n+const v105 = 105;\n+const v106 = 106;\n+const v107 = 107;\n+const v108 = 108;\n+const v109 = 109;\n+const v110 = 110;\n+const v111 = 111;\n+const v112 = 112;\n+const v113 = 113;\n+const v114 = 114;\n+const v115 = 115;\n+const v116 = 116;\n+const v117 = 117;\n+const v118 = 118;\n+const v119 = 119;\n+const v120 = 120;\n+const v121 = 121;\n+const v122 = 122;\n+const v123 = 123;\n+const v124 = 124;\n+const v125 = 125;\n+const v126 = 126;\n+const v127 = 127;\n+const v128 = 128;\n+const v129 = 129;\n+const v130 = 130;\n+const v131 = 131;\n+const v132 = 132;\n+const v133 = 133;\n+const v134 = 134;\n+const v135 = 135;\n+const v136 = 136;\n+const v137 = 137;\n+const v138 = 138;\n+const v139 = 139;\n+const v140 = 140;\n+const v141 = 141;\n+const v142 = 142;\n+const v143 = 143;\n+const v144 = 144;\n+const v145 = 145;\n+const v146 = 146;\n+const v147 = 147;\n+const v148 = 148;\n+const v149 = 149;\n+const v150 = 150;\n+const v151 = 151;\n+const v152 = 152;\n+const v153 = 153;\n+const v154 = 154;\n+const v155 = 155;\n+const v156 = 156;\n+const v157 = 157;\n+const v158 = 158;\n+const v159 = 159;\n+const v160 = 160;\n+const v161 = 161;\n+const v162 = 162;\n+const v163 = 163;\n+const v164 = 164;\n+const v165 = 165;\n+const v166 = 166;\n+const v167 = 167;\n+const v168 = 168;\n+const v169 = 169;\n+const v170 = 170;\n+const v171 = 171;\n+const v172 = 172;\n+const v173 = 173;\n+const v174 = 174;\n+const v175 = 175;\n+const v176 = 176;\n+const v177 = 177;\n+const v178 = 178;\n+const v179 = 179;\n+const v180 = 180;\n+const v181 = 181;\n+const v182 = 182;\n+const v183 = 183;\n+const v184 = 184;\n+const v185 = 185;\n+const v186 = 186;\n+const v187 = 187;\n+const v188 = 188;\n+const v189 = 189;\n+const v190 = 190;\n+const v191 = 191;\n+const v192 = 192;\n+const v193 = 193;\n+const v194 = 194;\n+const v195 = 195;\n+const v196 = 196;\n+const v197 = 197;\n+const v198 = 198;",
+      "expected": []
+    },
+    {
+      "path": "src/limit.ts",
+      "patch": "@@ -0,0 +1,200 @@\n+const v0 = 0;\n+const v1 = 1;\n+const v2 = 2;\n+const v3 = 3;\n+const v4 = 4;\n+const v5 = 5;\n+const v6 = 6;\n+const v7 = 7;\n+const v8 = 8;\n+const v9 = 9;\n+const v10 = 10;\n+const v11 = 11;\n+const v12 = 12;\n+const v13 = 13;\n+const v14 = 14;\n+const v15 = 15;\n+const v16 = 16;\n+const v17 = 17;\n+const v18 = 18;\n+const v19 = 19;\n+const v20 = 20;\n+const v21 = 21;\n+const v22 = 22;\n+const v23 = 23;\n+const v24 = 24;\n+const v25 = 25;\n+const v26 = 26;\n+const v27 = 27;\n+const v28 = 28;\n+const v29 = 29;\n+const v30 = 30;\n+const v31 = 31;\n+const v32 = 32;\n+const v33 = 33;\n+const v34 = 34;\n+const v35 = 35;\n+const v36 = 36;\n+const v37 = 37;\n+const v38 = 38;\n+const v39 = 39;\n+const v40 = 40;\n+const v41 = 41;\n+const v42 = 42;\n+const v43 = 43;\n+const v44 = 44;\n+const v45 = 45;\n+const v46 = 46;\n+const v47 = 47;\n+const v48 = 48;\n+const v49 = 49;\n+const v50 = 50;\n+const v51 = 51;\n+const v52 = 52;\n+const v53 = 53;\n+const v54 = 54;\n+const v55 = 55;\n+const v56 = 56;\n+const v57 = 57;\n+const v58 = 58;\n+const v59 = 59;\n+const v60 = 60;\n+const v61 = 61;\n+const v62 = 62;\n+const v63 = 63;\n+const v64 = 64;\n+const v65 = 65;\n+const v66 = 66;\n+const v67 = 67;\n+const v68 = 68;\n+const v69 = 69;\n+const v70 = 70;\n+const v71 = 71;\n+const v72 = 72;\n+const v73 = 73;\n+const v74 = 74;\n+const v75 = 75;\n+const v76 = 76;\n+const v77 = 77;\n+const v78 = 78;\n+const v79 = 79;\n+const v80 = 80;\n+const v81 = 81;\n+const v82 = 82;\n+const v83 = 83;\n+const v84 = 84;\n+const v85 = 85;\n+const v86 = 86;\n+const v87 = 87;\n+const v88 = 88;\n+const v89 = 89;\n+const v90 = 90;\n+const v91 = 91;\n+const v92 = 92;\n+const v93 = 93;\n+const v94 = 94;\n+const v95 = 95;\n+const v96 = 96;\n+const v97 = 97;\n+const v98 = 98;\n+const v99 = 99;\n+const v100 = 100;\n+const v101 = 101;\n+const v102 = 102;\n+const v103 = 103;\n+const v104 = 104;\n+const v105 = 105;\n+const v106 = 106;\n+const v107 = 107;\n+const v108 = 108;\n+const v109 = 109;\n+const v110 = 110;\n+const v111 = 111;\n+const v112 = 112;\n+const v113 = 113;\n+const v114 = 114;\n+const v115 = 115;\n+const v116 = 116;\n+const v117 = 117;\n+const v118 = 118;\n+const v119 = 119;\n+const v120 = 120;\n+const v121 = 121;\n+const v122 = 122;\n+const v123 = 123;\n+const v124 = 124;\n+const v125 = 125;\n+const v126 = 126;\n+const v127 = 127;\n+const v128 = 128;\n+const v129 = 129;\n+const v130 = 130;\n+const v131 = 131;\n+const v132 = 132;\n+const v133 = 133;\n+const v134 = 134;\n+const v135 = 135;\n+const v136 = 136;\n+const v137 = 137;\n+const v138 = 138;\n+const v139 = 139;\n+const v140 = 140;\n+const v141 = 141;\n+const v142 = 142;\n+const v143 = 143;\n+const v144 = 144;\n+const v145 = 145;\n+const v146 = 146;\n+const v147 = 147;\n+const v148 = 148;\n+const v149 = 149;\n+const v150 = 150;\n+const v151 = 151;\n+const v152 = 152;\n+const v153 = 153;\n+const v154 = 154;\n+const v155 = 155;\n+const v156 = 156;\n+const v157 = 157;\n+const v158 = 158;\n+const v159 = 159;\n+const v160 = 160;\n+const v161 = 161;\n+const v162 = 162;\n+const v163 = 163;\n+const v164 = 164;\n+const v165 = 165;\n+const v166 = 166;\n+const v167 = 167;\n+const v168 = 168;\n+const v169 = 169;\n+const v170 = 170;\n+const v171 = 171;\n+const v172 = 172;\n+const v173 = 173;\n+const v174 = 174;\n+const v175 = 175;\n+const v176 = 176;\n+const v177 = 177;\n+const v178 = 178;\n+const v179 = 179;\n+const v180 = 180;\n+const v181 = 181;\n+const v182 = 182;\n+const v183 = 183;\n+const v184 = 184;\n+const v185 = 185;\n+const v186 = 186;\n+const v187 = 187;\n+const v188 = 188;\n+const v189 = 189;\n+const v190 = 190;\n+const v191 = 191;\n+const v192 = 192;\n+const v193 = 193;\n+const v194 = 194;\n+const v195 = 195;\n+const v196 = 196;\n+const v197 = 197;\n+const v198 = 198;\n+const v199 = 199;",
+      "expected": []
+    },
+    {
+      "path": "src/limit.ts",
+      "patch": "@@ -0,0 +1,201 @@\n+const v0 = 0;\n+const v1 = 1;\n+const v2 = 2;\n+const v3 = 3;\n+const v4 = 4;\n+const v5 = 5;\n+const v6 = 6;\n+const v7 = 7;\n+const v8 = 8;\n+const v9 = 9;\n+const v10 = 10;\n+const v11 = 11;\n+const v12 = 12;\n+const v13 = 13;\n+const v14 = 14;\n+const v15 = 15;\n+const v16 = 16;\n+const v17 = 17;\n+const v18 = 18;\n+const v19 = 19;\n+const v20 = 20;\n+const v21 = 21;\n+const v22 = 22;\n+const v23 = 23;\n+const v24 = 24;\n+const v25 = 25;\n+const v26 = 26;\n+const v27 = 27;\n+const v28 = 28;\n+const v29 = 29;\n+const v30 = 30;\n+const v31 = 31;\n+const v32 = 32;\n+const v33 = 33;\n+const v34 = 34;\n+const v35 = 35;\n+const v36 = 36;\n+const v37 = 37;\n+const v38 = 38;\n+const v39 = 39;\n+const v40 = 40;\n+const v41 = 41;\n+const v42 = 42;\n+const v43 = 43;\n+const v44 = 44;\n+const v45 = 45;\n+const v46 = 46;\n+const v47 = 47;\n+const v48 = 48;\n+const v49 = 49;\n+const v50 = 50;\n+const v51 = 51;\n+const v52 = 52;\n+const v53 = 53;\n+const v54 = 54;\n+const v55 = 55;\n+const v56 = 56;\n+const v57 = 57;\n+const v58 = 58;\n+const v59 = 59;\n+const v60 = 60;\n+const v61 = 61;\n+const v62 = 62;\n+const v63 = 63;\n+const v64 = 64;\n+const v65 = 65;\n+const v66 = 66;\n+const v67 = 67;\n+const v68 = 68;\n+const v69 = 69;\n+const v70 = 70;\n+const v71 = 71;\n+const v72 = 72;\n+const v73 = 73;\n+const v74 = 74;\n+const v75 = 75;\n+const v76 = 76;\n+const v77 = 77;\n+const v78 = 78;\n+const v79 = 79;\n+const v80 = 80;\n+const v81 = 81;\n+const v82 = 82;\n+const v83 = 83;\n+const v84 = 84;\n+const v85 = 85;\n+const v86 = 86;\n+const v87 = 87;\n+const v88 = 88;\n+const v89 = 89;\n+const v90 = 90;\n+const v91 = 91;\n+const v92 = 92;\n+const v93 = 93;\n+const v94 = 94;\n+const v95 = 95;\n+const v96 = 96;\n+const v97 = 97;\n+const v98 = 98;\n+const v99 = 99;\n+const v100 = 100;\n+const v101 = 101;\n+const v102 = 102;\n+const v103 = 103;\n+const v104 = 104;\n+const v105 = 105;\n+const v106 = 106;\n+const v107 = 107;\n+const v108 = 108;\n+const v109 = 109;\n+const v110 = 110;\n+const v111 = 111;\n+const v112 = 112;\n+const v113 = 113;\n+const v114 = 114;\n+const v115 = 115;\n+const v116 = 116;\n+const v117 = 117;\n+const v118 = 118;\n+const v119 = 119;\n+const v120 = 120;\n+const v121 = 121;\n+const v122 = 122;\n+const v123 = 123;\n+const v124 = 124;\n+const v125 = 125;\n+const v126 = 126;\n+const v127 = 127;\n+const v128 = 128;\n+const v129 = 129;\n+const v130 = 130;\n+const v131 = 131;\n+const v132 = 132;\n+const v133 = 133;\n+const v134 = 134;\n+const v135 = 135;\n+const v136 = 136;\n+const v137 = 137;\n+const v138 = 138;\n+const v139 = 139;\n+const v140 = 140;\n+const v141 = 141;\n+const v142 = 142;\n+const v143 = 143;\n+const v144 = 144;\n+const v145 = 145;\n+const v146 = 146;\n+const v147 = 147;\n+const v148 = 148;\n+const v149 = 149;\n+const v150 = 150;\n+const v151 = 151;\n+const v152 = 152;\n+const v153 = 153;\n+const v154 = 154;\n+const v155 = 155;\n+const v156 = 156;\n+const v157 = 157;\n+const v158 = 158;\n+const v159 = 159;\n+const v160 = 160;\n+const v161 = 161;\n+const v162 = 162;\n+const v163 = 163;\n+const v164 = 164;\n+const v165 = 165;\n+const v166 = 166;\n+const v167 = 167;\n+const v168 = 168;\n+const v169 = 169;\n+const v170 = 170;\n+const v171 = 171;\n+const v172 = 172;\n+const v173 = 173;\n+const v174 = 174;\n+const v175 = 175;\n+const v176 = 176;\n+const v177 = 177;\n+const v178 = 178;\n+const v179 = 179;\n+const v180 = 180;\n+const v181 = 181;\n+const v182 = 182;\n+const v183 = 183;\n+const v184 = 184;\n+const v185 = 185;\n+const v186 = 186;\n+const v187 = 187;\n+const v188 = 188;\n+const v189 = 189;\n+const v190 = 190;\n+const v191 = 191;\n+const v192 = 192;\n+const v193 = 193;\n+const v194 = 194;\n+const v195 = 195;\n+const v196 = 196;\n+const v197 = 197;\n+const v198 = 198;\n+const v199 = 199;\n+const v200 = 200;",
+      "expected": [
+        {
+          "kind": "large-patch",
+          "label": ">200 lines (201)",
+          "detail": "Large patch (+201/-0) — review carefully by hunk",
+          "severity": "danger"
+        }
+      ]
+    },
+    {
+      "path": "tests/gate.test.ts",
+      "patch": "@@ -1,201 +0,0 @@\n-fn test_case() {\n-if ready {\n-let x = 0;\n-let x = 1;\n-let x = 2;\n-let x = 3;\n-let x = 4;\n-let x = 5;\n-let x = 6;\n-let x = 7;\n-let x = 8;\n-let x = 9;\n-let x = 10;\n-let x = 11;\n-let x = 12;\n-let x = 13;\n-let x = 14;\n-let x = 15;\n-let x = 16;\n-let x = 17;\n-let x = 18;\n-let x = 19;\n-let x = 20;\n-let x = 21;\n-let x = 22;\n-let x = 23;\n-let x = 24;\n-let x = 25;\n-let x = 26;\n-let x = 27;\n-let x = 28;\n-let x = 29;\n-let x = 30;\n-let x = 31;\n-let x = 32;\n-let x = 33;\n-let x = 34;\n-let x = 35;\n-let x = 36;\n-let x = 37;\n-let x = 38;\n-let x = 39;\n-let x = 40;\n-let x = 41;\n-let x = 42;\n-let x = 43;\n-let x = 44;\n-let x = 45;\n-let x = 46;\n-let x = 47;\n-let x = 48;\n-let x = 49;\n-let x = 50;\n-let x = 51;\n-let x = 52;\n-let x = 53;\n-let x = 54;\n-let x = 55;\n-let x = 56;\n-let x = 57;\n-let x = 58;\n-let x = 59;\n-let x = 60;\n-let x = 61;\n-let x = 62;\n-let x = 63;\n-let x = 64;\n-let x = 65;\n-let x = 66;\n-let x = 67;\n-let x = 68;\n-let x = 69;\n-let x = 70;\n-let x = 71;\n-let x = 72;\n-let x = 73;\n-let x = 74;\n-let x = 75;\n-let x = 76;\n-let x = 77;\n-let x = 78;\n-let x = 79;\n-let x = 80;\n-let x = 81;\n-let x = 82;\n-let x = 83;\n-let x = 84;\n-let x = 85;\n-let x = 86;\n-let x = 87;\n-let x = 88;\n-let x = 89;\n-let x = 90;\n-let x = 91;\n-let x = 92;\n-let x = 93;\n-let x = 94;\n-let x = 95;\n-let x = 96;\n-let x = 97;\n-let x = 98;\n-let x = 99;\n-let x = 100;\n-let x = 101;\n-let x = 102;\n-let x = 103;\n-let x = 104;\n-let x = 105;\n-let x = 106;\n-let x = 107;\n-let x = 108;\n-let x = 109;\n-let x = 110;\n-let x = 111;\n-let x = 112;\n-let x = 113;\n-let x = 114;\n-let x = 115;\n-let x = 116;\n-let x = 117;\n-let x = 118;\n-let x = 119;\n-let x = 120;\n-let x = 121;\n-let x = 122;\n-let x = 123;\n-let x = 124;\n-let x = 125;\n-let x = 126;\n-let x = 127;\n-let x = 128;\n-let x = 129;\n-let x = 130;\n-let x = 131;\n-let x = 132;\n-let x = 133;\n-let x = 134;\n-let x = 135;\n-let x = 136;\n-let x = 137;\n-let x = 138;\n-let x = 139;\n-let x = 140;\n-let x = 141;\n-let x = 142;\n-let x = 143;\n-let x = 144;\n-let x = 145;\n-let x = 146;\n-let x = 147;\n-let x = 148;\n-let x = 149;\n-let x = 150;\n-let x = 151;\n-let x = 152;\n-let x = 153;\n-let x = 154;\n-let x = 155;\n-let x = 156;\n-let x = 157;\n-let x = 158;\n-let x = 159;\n-let x = 160;\n-let x = 161;\n-let x = 162;\n-let x = 163;\n-let x = 164;\n-let x = 165;\n-let x = 166;\n-let x = 167;\n-let x = 168;\n-let x = 169;\n-let x = 170;\n-let x = 171;\n-let x = 172;\n-let x = 173;\n-let x = 174;\n-let x = 175;\n-let x = 176;\n-let x = 177;\n-let x = 178;\n-let x = 179;\n-let x = 180;\n-let x = 181;\n-let x = 182;\n-let x = 183;\n-let x = 184;\n-let x = 185;\n-let x = 186;\n-let x = 187;\n-let x = 188;\n-let x = 189;\n-let x = 190;\n-let x = 191;\n-let x = 192;\n-let x = 193;\n-let x = 194;\n-let x = 195;\n-let x = 196;\n-let x = 197;\n-let x = 198;",
+      "expected": [
+        {
+          "kind": "modified-conditionals",
+          "label": "Modified conditionals",
+          "detail": "1 branch or guard line(s) changed in tests/gate.test.ts",
+          "severity": "warning"
+        },
+        {
+          "kind": "deleted-tests",
+          "label": "Deleted tests/assertions",
+          "detail": "1 removed test or assertion line(s) in tests/gate.test.ts",
+          "severity": "danger"
+        },
+        {
+          "kind": "high-deletion",
+          "label": "High deletion (-201/+0)",
+          "detail": "Removed 201 lines vs 0 added in tests/gate.test.ts",
+          "severity": "warning"
+        },
+        {
+          "kind": "large-patch",
+          "label": ">200 lines (201)",
+          "detail": "Large patch (+0/-201) — review carefully by hunk",
+          "severity": "danger"
+        }
+      ]
+    }
+  ],
+  "analyze": [
+    {
+      "id": "1",
+      "path": "README.md",
+      "patch": "+docs",
+      "expected": {
+        "id": "1",
+        "path": "README.md",
+        "patch": "+docs",
+        "addedLines": 1,
+        "removedLines": 0,
+        "tier": "docs",
+        "badges": []
+      }
+    },
+    {
+      "id": "2",
+      "path": "src/components/Panel.tsx",
+      "patch": "@@ -1,2 +1,2 @@\n-if (a && b) {\n+if (a || b) {\n keep();",
+      "expected": {
+        "id": "2",
+        "path": "src/components/Panel.tsx",
+        "patch": "@@ -1,2 +1,2 @@\n-if (a && b) {\n+if (a || b) {\n keep();",
+        "addedLines": 1,
+        "removedLines": 1,
+        "tier": "ui",
+        "badges": [
+          {
+            "kind": "modified-conditionals",
+            "label": "Modified conditionals",
+            "detail": "2 branch or guard line(s) changed in src/components/Panel.tsx",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "3",
+      "path": "tests/x.test.ts",
+      "patch": "--- a/tests/x.test.ts\n+++ b/tests/x.test.ts\n@@ -1,2 +1,1 @@\n-expect(a).toBe(1);\n+keep();",
+      "expected": {
+        "id": "3",
+        "path": "tests/x.test.ts",
+        "patch": "--- a/tests/x.test.ts\n+++ b/tests/x.test.ts\n@@ -1,2 +1,1 @@\n-expect(a).toBe(1);\n+keep();",
+        "addedLines": 1,
+        "removedLines": 1,
+        "tier": "tests",
+        "badges": [
+          {
+            "kind": "deleted-tests",
+            "label": "Deleted tests/assertions",
+            "detail": "1 removed test or assertion line(s) in tests/x.test.ts",
+            "severity": "danger"
+          }
+        ]
+      }
+    },
+    {
+      "id": "4",
+      "path": "src/crlf.ts",
+      "patch": "@@ -1 +1 @@\r\n-if (x) {\r\n+y();\r\n",
+      "expected": {
+        "id": "4",
+        "path": "src/crlf.ts",
+        "patch": "@@ -1 +1 @@\r\n-if (x) {\r\n+y();\r\n",
+        "addedLines": 1,
+        "removedLines": 1,
+        "tier": "core",
+        "badges": [
+          {
+            "kind": "modified-conditionals",
+            "label": "Modified conditionals",
+            "detail": "1 branch or guard line(s) changed in src/crlf.ts",
+            "severity": "warning"
+          }
+        ]
+      }
+    }
+  ],
+  "parseAndOrder": [
+    {
+      "idPrefix": "diff",
+      "patch": "--- src/a.ts\n+++ src/a.ts\n@@ -1 +1 @@\n-a\n+A\n--- src/b.ts\n+++ src/b.ts\n@@ -1 +1 @@\n-b\n+B\n--- src/c.ts\n+++ src/c.ts\n@@ -1 +1 @@\n-c\n+C",
+      "expected": [
+        {
+          "id": "diff:src/a.ts:0",
+          "path": "src/a.ts",
+          "patch": "--- src/a.ts\n+++ src/a.ts\n@@ -1 +1 @@\n-a\n+A",
+          "addedLines": 1,
+          "removedLines": 1,
+          "tier": "core",
+          "badges": []
+        },
+        {
+          "id": "diff:src/b.ts:1",
+          "path": "src/b.ts",
+          "patch": "--- src/b.ts\n+++ src/b.ts\n@@ -1 +1 @@\n-b\n+B",
+          "addedLines": 1,
+          "removedLines": 1,
+          "tier": "core",
+          "badges": []
+        },
+        {
+          "id": "diff:src/c.ts:2",
+          "path": "src/c.ts",
+          "patch": "--- src/c.ts\n+++ src/c.ts\n@@ -1 +1 @@\n-c\n+C",
+          "addedLines": 1,
+          "removedLines": 1,
+          "tier": "core",
+          "badges": []
+        }
+      ]
+    },
+    {
+      "idPrefix": "diff",
+      "patch": "--- /dev/null\n+++ b/src/new.ts\n@@ -0,0 +1 @@\n+x\n--- a/src/old.ts\n+++ /dev/null\n@@ -1 +0,0 @@\n-y",
+      "expected": [
+        {
+          "id": "diff:src/new.ts:0",
+          "path": "src/new.ts",
+          "patch": "--- /dev/null\n+++ b/src/new.ts\n@@ -0,0 +1 @@\n+x",
+          "addedLines": 1,
+          "removedLines": 0,
+          "tier": "core",
+          "badges": []
+        },
+        {
+          "id": "diff:src/old.ts:1",
+          "path": "src/old.ts",
+          "patch": "--- a/src/old.ts\n+++ /dev/null\n@@ -1 +0,0 @@\n-y",
+          "addedLines": 0,
+          "removedLines": 1,
+          "tier": "core",
+          "badges": []
+        }
+      ]
+    },
+    {
+      "idPrefix": "diff",
+      "patch": "--- a/src/a.ts\t2026-01-01 00:00:00\n+++ b/src/a.ts\t2026-01-01 00:00:00\n@@ -1 +1 @@\n-a\n+b",
+      "expected": [
+        {
+          "id": "diff:src/a.ts:0",
+          "path": "src/a.ts",
+          "patch": "--- a/src/a.ts\t2026-01-01 00:00:00\n+++ b/src/a.ts\t2026-01-01 00:00:00\n@@ -1 +1 @@\n-a\n+b",
+          "addedLines": 1,
+          "removedLines": 1,
+          "tier": "core",
+          "badges": []
+        }
+      ]
+    },
+    {
+      "idPrefix": "diff",
+      "patch": "diff --git a/doc.md b/doc.md\n--- a/doc.md\n+++ b/doc.md\n@@ -1,2 +1,2 @@\n--- old rule\n+++ new rule\n keep",
+      "expected": [
+        {
+          "id": "diff:doc.md:0",
+          "path": "doc.md",
+          "patch": "diff --git a/doc.md b/doc.md\n--- a/doc.md\n+++ b/doc.md\n@@ -1,2 +1,2 @@\n--- old rule\n+++ new rule\n keep",
+          "addedLines": 0,
+          "removedLines": 0,
+          "tier": "docs",
+          "badges": []
+        }
+      ]
+    },
+    {
+      "idPrefix": "diff",
+      "patch": "--- a/img.png\n+++ b/img.png\nBinary files a/img.png and b/img.png differ\n--- a/src/z.ts\n+++ b/src/z.ts\n@@ -1 +1 @@\n-z\n+Z",
+      "expected": [
+        {
+          "id": "diff:img.png:0",
+          "path": "img.png",
+          "patch": "--- a/img.png\n+++ b/img.png\nBinary files a/img.png and b/img.png differ",
+          "addedLines": 0,
+          "removedLines": 0,
+          "tier": "core",
+          "badges": []
+        },
+        {
+          "id": "diff:src/z.ts:1",
+          "path": "src/z.ts",
+          "patch": "--- a/src/z.ts\n+++ b/src/z.ts\n@@ -1 +1 @@\n-z\n+Z",
+          "addedLines": 1,
+          "removedLines": 1,
+          "tier": "core",
+          "badges": []
+        }
+      ]
+    },
+    {
+      "idPrefix": "diff",
+      "patch": "--- a/doc.md\n+++ b/doc.md\n@@ -1 +1 @@\n--- old rule\n+++ new rule\n@@ -10 +10 @@\n-a\n+b",
+      "expected": [
+        {
+          "id": "diff:doc.md:0",
+          "path": "doc.md",
+          "patch": "--- a/doc.md\n+++ b/doc.md\n@@ -1 +1 @@\n--- old rule\n+++ new rule\n@@ -10 +10 @@\n-a\n+b",
+          "addedLines": 1,
+          "removedLines": 1,
+          "tier": "docs",
+          "badges": []
+        }
+      ]
+    },
+    {
+      "idPrefix": "diff",
+      "patch": "--- b/config.ts\n+++ b/config.ts\n@@ -1,1 +1,1 @@\n-a\n+b",
+      "expected": [
+        {
+          "id": "diff:b/config.ts:0",
+          "path": "b/config.ts",
+          "patch": "--- b/config.ts\n+++ b/config.ts\n@@ -1,1 +1,1 @@\n-a\n+b",
+          "addedLines": 1,
+          "removedLines": 1,
+          "tier": "core",
+          "badges": []
+        }
+      ]
+    },
+    {
+      "idPrefix": "turn1",
+      "patch": "diff --git a/test/app.test.ts b/test/app.test.ts\n--- a/test/app.test.ts\n+++ b/test/app.test.ts\n@@ -1,2 +1,1 @@\n-expect(a).toBe(1);\ndiff --git a/contracts/ui.proto b/contracts/ui.proto\n--- a/contracts/ui.proto\n+++ b/contracts/ui.proto\n@@ -1,1 +1,2 @@\n+message UiPanel {}",
+      "expected": [
+        {
+          "id": "turn1:contracts/ui.proto:1",
+          "path": "contracts/ui.proto",
+          "patch": "diff --git a/contracts/ui.proto b/contracts/ui.proto\n--- a/contracts/ui.proto\n+++ b/contracts/ui.proto\n@@ -1,1 +1,2 @@\n+message UiPanel {}",
+          "addedLines": 1,
+          "removedLines": 0,
+          "tier": "contracts",
+          "badges": []
+        },
+        {
+          "id": "turn1:test/app.test.ts:0",
+          "path": "test/app.test.ts",
+          "patch": "diff --git a/test/app.test.ts b/test/app.test.ts\n--- a/test/app.test.ts\n+++ b/test/app.test.ts\n@@ -1,2 +1,1 @@\n-expect(a).toBe(1);",
+          "addedLines": 0,
+          "removedLines": 1,
+          "tier": "tests",
+          "badges": [
+            {
+              "kind": "deleted-tests",
+              "label": "Deleted tests/assertions",
+              "detail": "1 removed test or assertion line(s) in test/app.test.ts",
+              "severity": "danger"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "idPrefix": "diff",
+      "patch": "diff --git a/tests/auth.test.ts b/tests/auth.test.ts\ndeleted file mode 100644\n--- a/tests/auth.test.ts\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-const a = 1;\n-const b = 2;",
+      "expected": [
+        {
+          "id": "diff:tests/auth.test.ts:0",
+          "path": "tests/auth.test.ts",
+          "patch": "diff --git a/tests/auth.test.ts b/tests/auth.test.ts\ndeleted file mode 100644\n--- a/tests/auth.test.ts\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-const a = 1;\n-const b = 2;",
+          "addedLines": 0,
+          "removedLines": 2,
+          "tier": "tests",
+          "badges": [
+            {
+              "kind": "deleted-tests",
+              "label": "Deleted test file",
+              "detail": "Deleted test file tests/auth.test.ts; verify coverage is preserved",
+              "severity": "danger"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "idPrefix": "diff",
+      "patch": "diff --git a/foo.ts b/foo.ts\n@@ -1 +1 @@\n-a\n+b",
+      "expected": [
+        {
+          "id": "diff:foo.ts:0",
+          "path": "foo.ts",
+          "patch": "diff --git a/foo.ts b/foo.ts\n@@ -1 +1 @@\n-a\n+b",
+          "addedLines": 1,
+          "removedLines": 1,
+          "tier": "core",
+          "badges": []
+        }
+      ]
+    },
+    {
+      "idPrefix": "diff",
+      "patch": "   \n  ",
+      "expected": []
+    },
+    {
+      "idPrefix": "diff",
+      "patch": "hello\nworld",
+      "expected": [
+        {
+          "id": "diff:0",
+          "path": "patch",
+          "patch": "hello\nworld",
+          "addedLines": 0,
+          "removedLines": 0,
+          "tier": "core",
+          "badges": []
+        }
+      ]
+    }
+  ]
+}
