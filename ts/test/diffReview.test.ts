@@ -106,16 +106,16 @@ describe("shared golden parity fixtures", () => {
 
   it("exports threshold, severity type, and count-based risk badges", () => {
     expect(HIGH_DELETION_THRESHOLD).toBe(30);
-    const severity: ReviewSeverity = "warn";
-    expect(severity).toBe("warn");
 
     const removedLines = [
       "@@ -1,30 +0,0 @@",
       ...Array.from({ length: 30 }, (_, index) => `-const old${index} = ${index};`),
     ].join("\n");
-    const defaultPathBadges = detectRiskBadges(removedLines, 0, 30);
-    expect(defaultPathBadges.map((badge) => badge.kind)).toEqual(["high-deletion"]);
-    expect(defaultPathBadges[0]?.detail).toBe("Removed 30 lines vs 0 added in patch");
+    const badges = detectRiskBadges(removedLines, 0, 30);
+    expect(badges.map((badge) => badge.kind)).toEqual(["high-deletion"]);
+    expect(badges[0]?.detail).toBe("Removed 30 lines vs 0 added in patch");
+    const severity: ReviewSeverity = badges[0]!.severity;
+    expect(severity).toBe("warning");
 
     const namedBadges = detectRiskBadges(removedLines, 0, 30, "src/cleanup.ts");
     expect(namedBadges.map((badge) => badge.kind)).toEqual(["high-deletion"]);

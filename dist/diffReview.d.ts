@@ -24,7 +24,7 @@ export interface ReviewBadge {
     readonly kind: ReviewBadgeKind;
     readonly label: string;
     readonly detail: string;
-    readonly severity: "warning" | "danger";
+    readonly severity: ReviewSeverity;
 }
 export interface FileDiffItem {
     readonly id: string;
@@ -36,7 +36,7 @@ export interface FileDiffItem {
     readonly badges: readonly ReviewBadge[];
 }
 export type FileStatus = "added" | "modified" | "deleted" | "renamed";
-export type ReviewSeverity = "info" | "warn";
+export type ReviewSeverity = "warning" | "danger";
 export declare const LARGE_PATCH_THRESHOLD = 200;
 export declare const HIGH_DELETION_THRESHOLD = 30;
 export declare function classifyFileTier(filePath: string): DiffSemanticTier;

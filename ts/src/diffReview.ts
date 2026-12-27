@@ -31,7 +31,7 @@ export interface ReviewBadge {
   readonly kind: ReviewBadgeKind;
   readonly label: string;
   readonly detail: string;
-  readonly severity: "warning" | "danger";
+  readonly severity: ReviewSeverity;
 }
 
 export interface FileDiffItem {
@@ -46,7 +46,7 @@ export interface FileDiffItem {
 
 export type FileStatus = "added" | "modified" | "deleted" | "renamed";
 
-export type ReviewSeverity = "info" | "warn";
+export type ReviewSeverity = "warning" | "danger";
 
 export const LARGE_PATCH_THRESHOLD = 200;
 export const HIGH_DELETION_THRESHOLD = 30;
