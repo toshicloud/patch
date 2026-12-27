@@ -41,3 +41,35 @@ jobs:
         run: cargo package --list
       - name: cargo publish --dry-run
         run: cargo publish --dry-run
+
+  typescript:
+    name: typescript
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm test
+      - name: dist is up to date
+        run: npm run check:dist
+      - name: Node ESM import
+        run: |
+          node --input-type=module -e '
+            import { HIGH_DELETION_THRESHOLD, analyzeFileDiff, classifyFileTier, detectFileStatus, detectRiskBadges, isAutoFoldedPath, parseAndOrderUnifiedDiff } from "@toshicloud/patch";
+            const parsed = parseAndOrderUnifiedDiff("diff --git a/tests/a.test.ts b/tests/a.test.ts\n--- a/tests/a.test.ts\n+++ b/tests/a.test.ts\n@@ -1 +1 @@\n-expect(a).toBe(1);\n+keep();", "smoke");
+            if (parsed.length !== 1 || parsed[0].tier !== "tests") process.exit(1);
+            if (detectFileStatus("--- a/old.rs\n+++ /dev/null\n@@ -1 +0,0 @@\n-x") !== "deleted") process.exit(1);
+            if (!isAutoFoldedPath("Cargo.lock") || classifyFileTier("proto/ui.proto") !== "contracts") process.exit(1);
+            if (HIGH_DELETION_THRESHOLD !== 30) process.exit(1);
+            if (!detectRiskBadges("+if (ready) {", 1, 0).some((badge) => badge.kind === "modified-conditionals")) process.exit(1);
+            const item = analyzeFileDiff("1", "src/lib.rs", "@@ -1 +1 @@\n-a\n+b");
+            if (item.tier !== "core" || item.addedLines !== 1 || item.removedLines !== 1) process.exit(1);
+            const quoted = parseAndOrderUnifiedDiff("diff --git \"a/tests/a file.ts\" \"b/tests/a file.ts\"\n--- \"a/tests/a file.ts\"\n+++ \"b/tests/a file.ts\"\n@@ -1 +1 @@\n-a\n+b", "quoted");
+            if (quoted.length !== 1 || quoted[0].path !== "tests/a file.ts" || quoted[0].tier !== "tests") process.exit(1);
+            const crlf = parseAndOrderUnifiedDiff("--- a/x.ts\t2026-01-01\r\n+++ b/x.ts\t2026-01-01\r\n@@ -1 +1 @@\r\n-a\r\n+b", "crlf");
+            if (crlf.length !== 1 || crlf[0].path !== "x.ts") process.exit(1);
+          '
