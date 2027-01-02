@@ -463,18 +463,24 @@ fn bigrams(line: &str) -> impl Iterator<Item = (char, char)> + '_ {
     chars.clone().zip(chars.skip(1))
 }
 
-pub(super) fn nearest(lines: &[&str], query: &str, bytes: usize) -> Option<String> {
+pub(super) fn nearest(lines: &[&str], search: &[&str], bytes: usize) -> Option<String> {
     use std::collections::HashMap;
 
     if bytes > MAX_TYPO_BYTES
-        || query.len() > MAX_TYPO_BYTES
         || lines.len() > MAX_FUZZY_LINES
-        || !super::is_distinct(query)
+        || search.len() > super::MAX_VOTE_SEARCH_LINES
     {
         return None;
     }
-    let query_non_ws = query.chars().filter(|c| !c.is_whitespace()).count();
-    if query_non_ws < MIN_FUZZY_NON_WS_CHARS
+    // Rank anchors by the same non-whitespace characters that contribute to the score.
+    let (query, query_non_ws) = search
+        .iter()
+        .copied()
+        .filter(|line| super::is_distinct(line))
+        .map(|line| (line, line.chars().filter(|c| !c.is_whitespace()).count()))
+        .max_by_key(|&(_, len)| len)?;
+    if query.len() > MAX_TYPO_BYTES
+        || query_non_ws < MIN_FUZZY_NON_WS_CHARS
         || lines.len().saturating_mul(query_non_ws) > MAX_FUZZY_WORK
     {
         return None;
@@ -528,7 +534,13 @@ pub(super) fn nearest(lines: &[&str], query: &str, bytes: usize) -> Option<Strin
     if best_score < MIN_FUZZY_SCORE {
         return None;
     }
-    if candidates.len() > 1 && best_score - second < DOMINANT_FUZZY_DELTA {
+    let multiline = search
+        .iter()
+        .filter(|line| !line.trim().is_empty())
+        .nth(1)
+        .is_some();
+    // A single anchor cannot locate a whole block if it matches several places equally well.
+    if !multiline && candidates.len() > 1 && best_score - second < DOMINANT_FUZZY_DELTA {
         candidates.sort_by(|a, b| b.1.total_cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
         let total_close = candidates
             .iter()
@@ -561,7 +573,7 @@ pub(super) fn nearest(lines: &[&str], query: &str, bytes: usize) -> Option<Strin
         std::slice::from_ref(&(best_row..best_row + 1)),
         1,
         WindowBudget {
-            context: CONTEXT,
+            context: if multiline { 4 } else { CONTEXT },
             max_bytes: MAX_BYTES,
         },
     ))
