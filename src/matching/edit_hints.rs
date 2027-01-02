@@ -303,6 +303,7 @@ const MAX_TYPO_BYTES: usize = 200 * 1024;
 const MIN_FUZZY_NON_WS_CHARS: usize = 10;
 const MAX_FUZZY_LINES: usize = 5_000;
 const MAX_FUZZY_WORK: usize = 1_000_000;
+const MAX_FUZZY_ANCHORS: usize = 4;
 const MIN_FUZZY_SCORE: f64 = 0.55;
 const DOMINANT_FUZZY_DELTA: f64 = 0.08;
 
@@ -463,22 +464,53 @@ fn bigrams(line: &str) -> impl Iterator<Item = (char, char)> + '_ {
     chars.clone().zip(chars.skip(1))
 }
 
-pub(super) fn nearest(lines: &[&str], query: &str, bytes: usize) -> Option<String> {
+pub(super) fn nearest(lines: &[&str], search: &[&str], bytes: usize) -> Option<String> {
+    use std::cmp::Reverse;
+    use std::collections::HashSet;
+
+    if lines.is_empty()
+        || bytes > MAX_TYPO_BYTES
+        || lines.len() > MAX_FUZZY_LINES
+        || search.len() > super::MAX_VOTE_SEARCH_LINES
+    {
+        return None;
+    }
+    let multiline = search
+        .iter()
+        .filter(|line| !line.trim().is_empty())
+        .nth(1)
+        .is_some();
+    let max_chars = MAX_FUZZY_WORK / lines.len();
+    let mut seen = HashSet::new();
+    let mut anchors = Vec::new();
+    for line in search {
+        if line.len() > MAX_TYPO_BYTES {
+            continue;
+        }
+        let query = line.trim();
+        if !seen.insert(query) {
+            continue;
+        }
+        let non_ws = query.chars().filter(|c| !c.is_whitespace()).count();
+        if !(MIN_FUZZY_NON_WS_CHARS..=max_chars).contains(&non_ws) {
+            continue;
+        }
+        // Prefer code to long dividers, preserving source order for equal ranks.
+        let signal = query.chars().filter(|c| c.is_alphanumeric()).count();
+        if signal > 0 {
+            anchors.push((signal, query.chars().count(), query));
+        }
+    }
+    anchors.sort_by_key(|&(signal, len, _)| Reverse((signal, len)));
+    anchors
+        .into_iter()
+        .take(MAX_FUZZY_ANCHORS)
+        .find_map(|(_, _, query)| nearest_anchor(lines, query, multiline))
+}
+
+fn nearest_anchor(lines: &[&str], query: &str, multiline: bool) -> Option<String> {
     use std::collections::HashMap;
 
-    if bytes > MAX_TYPO_BYTES
-        || query.len() > MAX_TYPO_BYTES
-        || lines.len() > MAX_FUZZY_LINES
-        || !super::is_distinct(query)
-    {
-        return None;
-    }
-    let query_non_ws = query.chars().filter(|c| !c.is_whitespace()).count();
-    if query_non_ws < MIN_FUZZY_NON_WS_CHARS
-        || lines.len().saturating_mul(query_non_ws) > MAX_FUZZY_WORK
-    {
-        return None;
-    }
     let mut wanted = HashMap::new();
     let mut size = 0;
     for pair in bigrams(query) {
@@ -509,7 +541,7 @@ pub(super) fn nearest(lines: &[&str], query: &str, bytes: usize) -> Option<Strin
             }
         }
         let score = f64::from(2 * common) / f64::from(total);
-        if score >= MIN_FUZZY_SCORE {
+        if !multiline && score >= MIN_FUZZY_SCORE {
             candidates.push((row, score));
         }
         match best {
@@ -528,6 +560,7 @@ pub(super) fn nearest(lines: &[&str], query: &str, bytes: usize) -> Option<Strin
     if best_score < MIN_FUZZY_SCORE {
         return None;
     }
+    // Only single-line searches collect ambiguous previews. For a block, try another anchor.
     if candidates.len() > 1 && best_score - second < DOMINANT_FUZZY_DELTA {
         candidates.sort_by(|a, b| b.1.total_cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
         let total_close = candidates
@@ -561,7 +594,7 @@ pub(super) fn nearest(lines: &[&str], query: &str, bytes: usize) -> Option<Strin
         std::slice::from_ref(&(best_row..best_row + 1)),
         1,
         WindowBudget {
-            context: CONTEXT,
+            context: if multiline { 4 } else { CONTEXT },
             max_bytes: MAX_BYTES,
         },
     ))

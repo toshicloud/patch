@@ -182,6 +182,135 @@ fn one_line_typo_shows_verbatim_context_only_in_small_files() {
 }
 
 #[test]
+fn multiline_miss_falls_back_to_four_lines_around_the_longest_distinct_anchor() {
+    let text = "outside\nabove\na\nb\nc\n  dispatch_request(payload);\nd\ne\nf\nbelow\noutside\n";
+    let file_lines: Vec<_> = text.lines().collect();
+    for anchor in ["dispatch_request(payload);", "dispatch_requset(payload);"] {
+        let search = [
+            "missing",
+            "--------------------------------",
+            anchor,
+            "wrong",
+        ];
+        assert!(voted_lines(&file_lines, &search).is_none());
+        let hint = miss_hint(text, &search.join("\n"), "").unwrap();
+        assert!(hint.starts_with("Nearest lines:"), "{hint}");
+        assert!(hint.contains("lines 2-10 (match at line 6)"), "{hint}");
+        assert!(hint.contains("  6:   dispatch_request(payload);"), "{hint}");
+        assert!(hint.ends_with("  10: below"), "{hint}");
+        assert!(!hint.contains("outside"), "{hint}");
+    }
+}
+
+#[test]
+fn multiline_miss_clamps_fuzzy_anchor_context_to_real_file_lines() {
+    let text = "dispatch_request(payload);\r\nlast\r\n";
+    let old = "10: missing\r\n11: dispatch_requset(payload);\r\n12: wrong\r\n";
+    let hint = miss_hint(text, old, "").unwrap();
+    assert!(hint.contains("omit prefixes"), "{hint}");
+    assert!(
+        hint.contains("Nearest lines:\n- lines 1-2 (match at line 1)"),
+        "{hint}"
+    );
+    assert!(hint.ends_with("  2: last"), "{hint}");
+}
+
+#[test]
+fn multiline_miss_retries_after_a_duplicated_anchor() {
+    let repeated = "let configuration = load_default_configuration();";
+    let text = format!("{repeated}\n{repeated}\ndispatch_request(payload);");
+    // Repeated queries should use one attempt, not crowd out the unique anchor.
+    let old = format!("{repeated}\n").repeat(4) + "dispatch_requset(payload);";
+    let hint = miss_hint(&text, &old, "").unwrap();
+    assert!(hint.contains("match at line 3"), "{hint}");
+}
+
+#[test]
+fn multiline_miss_prefers_code_over_a_long_divider() {
+    let divider = "// ================== x ==================";
+    let text = format!("{divider}\ndispatch_request(payload);");
+    let old = format!("{divider}\nmissing\ndispatch_requset(payload);");
+    let hint = miss_hint(&text, &old, "").unwrap();
+    assert!(hint.contains("match at line 2"), "{hint}");
+}
+
+#[test]
+fn multiline_miss_skips_anchors_over_the_byte_or_work_budget() {
+    for (length, rows) in [(200 * 1024 + 1, 2), (1_001, 1_000)] {
+        let text = format!("dispatch_request(payload);\n{}", "x\n".repeat(rows - 1));
+        let old = format!("{}\ndispatch_requset(payload);", "z".repeat(length));
+        let hint = miss_hint(&text, &old, "").unwrap();
+        assert!(hint.contains("match at line 1"), "{hint}");
+    }
+}
+
+#[test]
+fn multiline_miss_limits_distinct_anchor_attempts_to_four() {
+    let text = "dispatch_request(payload);";
+    let misses = [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "ccccccccccccccccccccccccccc",
+        "ddddddddddddddddddddddddddd",
+    ];
+    let old = |n| format!("{}\ndispatch_requset(payload);", misses[..n].join("\n"));
+    assert!(miss_hint(text, &old(3), "").is_some());
+    assert!(miss_hint(text, &old(4), "").is_none());
+}
+
+#[test]
+fn multiline_miss_handles_empty_and_single_line_files() {
+    let old = "missing\ndispatch_requset(payload);\nwrong";
+    assert!(miss_hint("", old, "").is_none());
+    let hint = miss_hint("dispatch_request(payload);", old, "").unwrap();
+    assert_eq!(
+        hint,
+        "Nearest lines:\n- lines 1-1 (match at line 1):\n  1: dispatch_request(payload);"
+    );
+}
+
+#[test]
+fn multiline_miss_shows_the_aligned_span_and_one_line_of_context() {
+    let text = "outside\nabove\nactual start\nkeep\nalso keep\nactual end\nbelow\noutside\n";
+    let old = "wrong start\nkeep\nalso keep\nwrong end\n";
+    assert_eq!(
+        miss_hint(text, old, "").unwrap(),
+        "Nearest lines:\n2: above\n3: actual start\n4: keep\n5: also keep\n6: actual end\n7: below"
+    );
+    assert_eq!(
+        miss_hint(text, "also keep\nwrong end", "").unwrap(),
+        "Nearest lines:\n4: keep\n5: also keep\n6: actual end\n7: below"
+    );
+}
+
+#[test]
+fn multiline_miss_caps_the_aligned_window_at_twelve_lines() {
+    let text = format!("above\nkeep\n{}actual end\nbelow\n", "}\n".repeat(12));
+    let old = format!("keep\n{}wrong end", "{\n".repeat(12));
+    let hint = miss_hint(&text, &old, "").unwrap();
+    assert!(
+        hint.starts_with("Nearest lines:\n1: above\n2: keep\n"),
+        "{hint}"
+    );
+    assert_eq!(hint.lines().skip(1).count(), 12);
+    assert!(hint.ends_with("12: }"), "{hint}");
+}
+
+#[test]
+fn multiline_miss_keeps_late_votes_after_a_non_distinct_prefix() {
+    let prefix = "}\n".repeat(12);
+    let text = format!("{prefix}alpha\nbeta\nactual\ndelta\nepsilon\nzeta\neta\ntheta\nbelow\n");
+    let old = format!("{prefix}alpha\nbeta\nwrong\ndelta\nepsilon\nzeta\neta\ntheta");
+    let hint = miss_hint(&text, &old, "").unwrap();
+    assert_eq!(hint.lines().skip(1).count(), 12);
+    assert!(
+        hint.contains("12: }\n13: alpha\n14: beta\n15: actual"),
+        "{hint}"
+    );
+    assert!(hint.ends_with("20: theta\n21: below"), "{hint}");
+}
+
+#[test]
 fn miss_hint_handles_unicode_numbers_negative_start_tie_order_and_utf16_cut() {
     // 19 UTF-16 units is too short for already-applied; 20 triggers it with 1-based line and count.
     let text = "12345678901234567890\n";
@@ -199,11 +328,11 @@ fn miss_hint_handles_unicode_numbers_negative_start_tie_order_and_utf16_cut() {
 
     // Start before line 0: only the second line of oldString exists at file line 1.
     let neg = miss_hint("line_one\nline_two\n", "missing_before\nline_one\n", "x").unwrap();
-    assert_eq!(neg, "Nearest lines:\n1: line_one");
+    assert_eq!(neg, "Nearest lines:\n1: line_one\n2: line_two");
 
     // Tie-breaker keeps the start that received its first vote first (even if later in file).
-    let tied = miss_hint("first\nsecond\n", "second\nfirst\n", "x").unwrap();
-    assert_eq!(tied, "Nearest lines:\n2: second");
+    let tied = miss_hint("first\nspacer\nsecond\n", "second\nfirst\n", "x").unwrap();
+    assert_eq!(tied, "Nearest lines:\n2: spacer\n3: second");
 
     // Cut at 200 UTF-16 units drops a split surrogate pair cleanly.
     let emoji_line = format!("{}😀tail", "a".repeat(199));
