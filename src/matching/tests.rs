@@ -216,6 +216,60 @@ fn multiline_miss_clamps_fuzzy_anchor_context_to_real_file_lines() {
 }
 
 #[test]
+fn multiline_miss_retries_after_a_duplicated_anchor() {
+    let repeated = "let configuration = load_default_configuration();";
+    let text = format!("{repeated}\n{repeated}\ndispatch_request(payload);");
+    // Repeated queries should use one attempt, not crowd out the unique anchor.
+    let old = format!("{repeated}\n").repeat(4) + "dispatch_requset(payload);";
+    let hint = miss_hint(&text, &old, "").unwrap();
+    assert!(hint.contains("match at line 3"), "{hint}");
+}
+
+#[test]
+fn multiline_miss_prefers_code_over_a_long_divider() {
+    let divider = "// ================== x ==================";
+    let text = format!("{divider}\ndispatch_request(payload);");
+    let old = format!("{divider}\nmissing\ndispatch_requset(payload);");
+    let hint = miss_hint(&text, &old, "").unwrap();
+    assert!(hint.contains("match at line 2"), "{hint}");
+}
+
+#[test]
+fn multiline_miss_skips_anchors_over_the_byte_or_work_budget() {
+    for (length, rows) in [(200 * 1024 + 1, 2), (1_001, 1_000)] {
+        let text = format!("dispatch_request(payload);\n{}", "x\n".repeat(rows - 1));
+        let old = format!("{}\ndispatch_requset(payload);", "z".repeat(length));
+        let hint = miss_hint(&text, &old, "").unwrap();
+        assert!(hint.contains("match at line 1"), "{hint}");
+    }
+}
+
+#[test]
+fn multiline_miss_limits_distinct_anchor_attempts_to_four() {
+    let text = "dispatch_request(payload);";
+    let misses = [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "ccccccccccccccccccccccccccc",
+        "ddddddddddddddddddddddddddd",
+    ];
+    let old = |n| format!("{}\ndispatch_requset(payload);", misses[..n].join("\n"));
+    assert!(miss_hint(text, &old(3), "").is_some());
+    assert!(miss_hint(text, &old(4), "").is_none());
+}
+
+#[test]
+fn multiline_miss_handles_empty_and_single_line_files() {
+    let old = "missing\ndispatch_requset(payload);\nwrong";
+    assert!(miss_hint("", old, "").is_none());
+    let hint = miss_hint("dispatch_request(payload);", old, "").unwrap();
+    assert_eq!(
+        hint,
+        "Nearest lines:\n- lines 1-1 (match at line 1):\n  1: dispatch_request(payload);"
+    );
+}
+
+#[test]
 fn multiline_miss_shows_the_aligned_span_and_one_line_of_context() {
     let text = "outside\nabove\nactual start\nkeep\nalso keep\nactual end\nbelow\noutside\n";
     let old = "wrong start\nkeep\nalso keep\nwrong end\n";
@@ -240,6 +294,20 @@ fn multiline_miss_caps_the_aligned_window_at_twelve_lines() {
     );
     assert_eq!(hint.lines().skip(1).count(), 12);
     assert!(hint.ends_with("12: }"), "{hint}");
+}
+
+#[test]
+fn multiline_miss_keeps_late_votes_after_a_non_distinct_prefix() {
+    let prefix = "}\n".repeat(12);
+    let text = format!("{prefix}alpha\nbeta\nactual\ndelta\nepsilon\nzeta\neta\ntheta\nbelow\n");
+    let old = format!("{prefix}alpha\nbeta\nwrong\ndelta\nepsilon\nzeta\neta\ntheta");
+    let hint = miss_hint(&text, &old, "").unwrap();
+    assert_eq!(hint.lines().skip(1).count(), 12);
+    assert!(
+        hint.contains("12: }\n13: alpha\n14: beta\n15: actual"),
+        "{hint}"
+    );
+    assert!(hint.ends_with("20: theta\n21: below"), "{hint}");
 }
 
 #[test]

@@ -381,7 +381,7 @@ fn already_applied_matches(view: &str, new_lf: &str) -> Option<(usize, usize)> {
 /// Helpful hint when `old` locates no place in `text`: detects when `new` (>= 20 trimmed UTF-16
 /// code units) is already present in `text` (exact/plain, trailing-whitespace, or indent-flexible),
 /// otherwise shows the aligned span with one line of context (at most 12 lines) when at least
-/// half of distinct lines agree, or tries the longest distinct line as a fuzzy anchor.
+/// half of distinct lines agree, or tries up to four distinct fuzzy anchors ranked by signal.
 pub fn miss_hint(text: &str, old: &str, new: &str) -> Option<String> {
     let view = text.replace("\r\n", "\n");
     let new_lf = new.replace("\r\n", "\n");
@@ -432,6 +432,7 @@ pub fn miss_hint(text: &str, old: &str, new: &str) -> Option<String> {
 const MAX_VOTE_FILE_LINES: usize = 20_000;
 const MAX_VOTE_SEARCH_LINES: usize = 1_000;
 const MAX_VOTE_PAIRINGS: usize = 100_000;
+const MAX_VOTE_PREVIEW: usize = 12;
 
 fn voted_lines(file_lines: &[&str], search_lines: &[&str]) -> Option<String> {
     if file_lines.len() > MAX_VOTE_FILE_LINES || search_lines.len() > MAX_VOTE_SEARCH_LINES {
@@ -488,11 +489,28 @@ fn voted_lines(file_lines: &[&str], search_lines: &[&str]) -> Option<String> {
     }
 
     // Keep disagreeing rows at both ends, even when the alignment starts before the file.
-    let first = (best_start - 1).max(0) as usize;
-    let end = (search_lines.len() + 1)
+    let mut first = (best_start - 1).max(0) as usize;
+    let mut end = (search_lines.len() + 1)
         .saturating_add_signed(best_start)
-        .min(file_lines.len())
-        .min(first + 12);
+        .min(file_lines.len());
+    if end - first > MAX_VOTE_PREVIEW {
+        // Only voting rows anchor the cap: matching braces can precede every real hit.
+        let mut hits = wanted.iter().filter_map(|&offset| {
+            let row = offset.checked_add_signed(best_start)?;
+            (file_keys.get(row)? == &search_keys[offset]).then_some(row)
+        });
+        let first_hit = hits.next()?;
+        let last_hit = hits.next_back().unwrap_or(first_hit);
+        // If the cap clips a hit or its neighbor, start near the first vote. Give up the
+        // leading context only when the votes themselves fill the window.
+        if last_hit + 1 >= first + MAX_VOTE_PREVIEW {
+            let leading = usize::from(last_hit - first_hit + 1 < MAX_VOTE_PREVIEW);
+            first = first_hit
+                .saturating_sub(leading)
+                .clamp(first, end - MAX_VOTE_PREVIEW);
+        }
+        end = first + MAX_VOTE_PREVIEW;
+    }
     let mut out = String::from("Nearest lines:");
     for (i, line) in file_lines[first..end].iter().enumerate() {
         out.push_str(&format!("\n{}: {}", first + i + 1, cut_utf16(line, 200)));
